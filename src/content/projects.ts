@@ -92,7 +92,7 @@ export const projects: Project[] = [
       { label: 'Edge-Proxy auf GitHub', url: 'https://github.com/PhilippKlinger/vps-edge' },
       { label: 'Monitoring auf GitHub', url: 'https://github.com/PhilippKlinger/vps-monitoring' },
     ],
-    // No preview until Philipp confirms the screenshot of the status page (plan E7).
+    preview: { src: 'images/projects/vps-plattform.webp', width: 704, height: 380 },
   },
   {
     slug: 'buildorder',
@@ -110,8 +110,7 @@ export const projects: Project[] = [
       { label: 'Code auf GitHub', url: 'https://github.com/PhilippKlinger/buildorder' },
       { label: 'Releases', url: 'https://github.com/PhilippKlinger/buildorder/releases' },
     ],
-    // DRAFT: placeholder image until a real terminal capture exists (kit5)
-    preview: { src: 'images/projects/buildorder.webp', width: 640, height: 336 },
+    preview: { src: 'images/projects/buildorder-v2.webp', width: 704, height: 380 },
   },
 ];
 
