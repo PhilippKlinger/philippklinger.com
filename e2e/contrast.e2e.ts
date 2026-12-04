@@ -16,10 +16,18 @@ for (const path of [...pages, notFoundPage]) {
     // The hero first: held, it stays as it is while the sections are scrolled into view.
     await holdHero(page);
     await revealSections(page);
-    // Without the darker gradients of the sections, which axe could not judge either.
+    // Without the darker gradients of the sections, which axe could not judge either. The header
+    // is fixed, and since axe-core 4.14.1 the stack of a fixed element also holds whatever lies
+    // at the centre of the whole page (a card with a background on the project pages), which
+    // makes axe answer "partially obscured". At the top of the page an absolute header looks
+    // the same and has the stack it really has. The same goes for the sticky row of the
+    // back-to-top button: empty, transparent and not clickable, it still counts for axe as an
+    // element on top of the text at the bottom of the hero. In the flow it lies below the page.
     await page.addStyleTag({
       content: `app-haze { display: none; } body { background: ${brightestHaze}; }
-        * { background-image: none !important; }`,
+        * { background-image: none !important; }
+        app-header { position: absolute !important; }
+        app-back-to-top { position: static !important; }`,
     });
     const { violations, passes, incomplete } = await new AxeBuilder({ page })
       .withRules(['color-contrast'])
