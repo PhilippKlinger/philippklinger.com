@@ -90,9 +90,14 @@ test.describe('Header erreichbar (FB-13)', () => {
 // S3 (13.11.): over the content the solid bar with its line was too dominant. Variant C of the
 // mockup: slimmer, fading from the page colour at the top to transparent, without a line.
 test.describe('Header über dem Inhalt (S3)', () => {
-  /** White behind the bar, the worst case for its text; the bar shows only its background. */
+  /**
+   * White behind the bar, the worst case for its text; the bar shows only its background. The
+   * pointer dot and ring lie above the bar wherever the pointer rests: on the Linux runner
+   * Chromium reports the resting pointer at the top left corner, so the dot covered the column.
+   */
   const whiteBehind = `body { background: #fff !important; }
-    main, app-footer, app-haze, app-header .header > * { visibility: hidden; }`;
+    main, app-footer, app-haze, app-header .header > *,
+    app-cursor-dot, app-cursor-cta { visibility: hidden; }`;
 
   const look = (page: Page) =>
     header(page).evaluate((el) => ({
@@ -129,6 +134,8 @@ test.describe('Header über dem Inhalt (S3)', () => {
   test('[S3] Verlauf: oben fast deckend, zum unteren Rand durchsichtig, keine Kante', async ({
     page,
   }) => {
+    // Where the pointer rests in CI, so the dot it brings is part of the check on every machine.
+    await page.mouse.move(0, 0);
     await scrollOverContent(page);
     await page.addStyleTag({ content: whiteBehind });
     // A column through the bar and a little below it; grey, so one channel tells the brightness.
