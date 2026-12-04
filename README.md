@@ -3,6 +3,7 @@
 [![CI](https://github.com/PhilippKlinger/philippklinger.com/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PhilippKlinger/philippklinger.com/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/PhilippKlinger/philippklinger.com/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/PhilippKlinger/philippklinger.com/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/PhilippKlinger/philippklinger.com/badge)](https://scorecard.dev/viewer/?uri=github.com/PhilippKlinger/philippklinger.com)
+[![License: MIT](https://img.shields.io/github/license/PhilippKlinger/philippklinger.com)](LICENSE)
 
 Portfolio-Website von Philipp Klinger (DevSecOps & Fullstack). Die Seite zeigt zu jedem Projekt die Software Delivery und ist selbst ein Beleg: Jede Änderung läuft über Pull Request, automatische Prüfungen und einen nachvollziehbaren Build.
 
@@ -62,3 +63,7 @@ src/
 e2e/          Playwright-Tests gegen den statischen Build, Testserver wie Apache
 .github/       CI-Workflows und Dependabot
 ```
+
+## Lizenz
+
+Der Quellcode steht unter der [MIT-Lizenz](LICENSE). Ausgenommen sind die Inhalte der Seite (Texte, Bilder, Fotos, Logo): Sie sind © Philipp Klinger, alle Rechte vorbehalten. Die Ausnahme regelt [`NOTICE`](NOTICE).
