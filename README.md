@@ -66,4 +66,4 @@ e2e/          Playwright-Tests gegen den statischen Build, Testserver wie Apache
 
 ## Lizenz
 
-Der Quellcode steht unter der [MIT-Lizenz](LICENSE). Ausgenommen sind die Inhalte der Seite (Texte, Bilder, Fotos, Logo): Sie sind © Philipp Klinger, alle Rechte vorbehalten. Details in [`LICENSE`](LICENSE).
+Der Quellcode steht unter der [MIT-Lizenz](LICENSE). Ausgenommen sind die Inhalte der Seite (Texte, Bilder, Fotos, Logo): Sie sind © Philipp Klinger, alle Rechte vorbehalten. Die Ausnahme regelt [`NOTICE`](NOTICE).
