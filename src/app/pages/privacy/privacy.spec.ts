@@ -39,9 +39,11 @@ describe('Privacy', () => {
   });
 
   it('tells that only the scroll position is kept in sessionStorage', () => {
-    expect(headings()).toContain('Scrollposition im Browser');
+    expect(headings()).toContain('Speicherung im Browser');
     expect(page.textContent).toContain('sessionStorage');
-    expect(page.textContent).toContain('Browser-Sitzung des Tabs endet');
+    expect(page.textContent).toContain('gelöscht, wenn Sie den Tab schließen');
+    expect(page.textContent).toContain('§ 25 Abs. 2 Nr. 2 TDDDG');
+    expect(page.textContent).not.toContain('localStorage');
   });
 
   it('shows the date of the current version', () => {

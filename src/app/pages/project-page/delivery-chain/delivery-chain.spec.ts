@@ -8,7 +8,6 @@ import { DeliveryStatus } from '../../../delivery/delivery-status';
 import { STATUS_SNAPSHOT } from '../../../delivery/status-snapshot';
 import { DeliveryChain } from './delivery-chain';
 
-const HINT_KEY = 'pk-chain-hint-done';
 const generatedAt = '2026-11-06T00:58:11.069Z';
 const repo = 'PhilippKlinger/example';
 const digest = 'sha256:346d0a94572ee913c68f3a6b528aeb79d39175beb265489ac390fdcfa72c09de';
@@ -102,7 +101,7 @@ describe('DeliveryChain', () => {
   beforeEach(() => (deliveryPlans[PRIVATE_SLUG] = privatePlan));
   afterEach(() => {
     vi.unstubAllGlobals();
-    localStorage.removeItem(HINT_KEY);
+    localStorage.clear();
     delete deliveryPlans[PRIVATE_SLUG];
   });
 
@@ -141,12 +140,12 @@ describe('DeliveryChain', () => {
     expect(element.querySelector('.beckon')).toBeNull();
   });
 
-  it('[D5] remembers the first choice of a station for the next visit', async () => {
+  // The privacy page names the scroll position as the only stored value.
+  it('[D5] stores nothing in the browser when a station is chosen', async () => {
     const element = await renderChain('vps-plattform');
-    expect(localStorage.getItem(HINT_KEY)).toBeNull();
 
     tabs(element)[1].click();
-    expect(localStorage.getItem(HINT_KEY)).toBe('1');
+    expect(localStorage).toHaveLength(0);
   });
 
   it('[D4] turns into tabs with one field after the first render', async () => {
@@ -258,7 +257,7 @@ describe('DeliveryChain', () => {
     expect(byName('Code').querySelector('.node .tick')).not.toBeNull();
     expect(byName('Deployment').querySelector('.node .cross')).not.toBeNull();
     expect(byName('Deployment').querySelector('.value')?.textContent).toContain('≠');
-    expect(byName('Code').querySelector('.visually-hidden')?.textContent).toContain('Belegt');
+    expect(byName('Code').querySelector('.visually-hidden')?.textContent).toContain('Verifiziert');
   });
 
   // Without a count the value is the state word itself; a screen reader would hear it twice.
@@ -273,7 +272,7 @@ describe('DeliveryChain', () => {
     )!;
 
     expect(build.getAttribute('data-state')).toBe('partial');
-    expect(build.querySelector('.value')?.textContent?.trim()).toBe('teilweise');
+    expect(build.querySelector('.value')?.textContent?.trim()).toBe('teilweise verifiziert');
     expect(build.querySelector('.visually-hidden')).toBeNull();
   });
 
@@ -283,7 +282,7 @@ describe('DeliveryChain', () => {
     TestBed.tick();
     const verify = shownPanels(element)[0].querySelector('details.verify');
 
-    expect(verify?.querySelector('summary')?.textContent).toContain('Selbst prüfen');
+    expect(verify?.querySelector('summary')?.textContent).toContain('Signatur selbst prüfen');
     expect(verify?.querySelector('pre')?.textContent).toContain(
       `gh attestation verify \\\n  oci://ghcr.io/philippklinger/example@${digest}`,
     );
@@ -335,7 +334,7 @@ describe('DeliveryChain', () => {
     const element = await renderChain(PRIVATE_SLUG);
 
     expect(element.querySelector('.private')?.textContent?.trim()).toBe(
-      'Code privat. Die Läufe zeige ich im Gespräch.',
+      'Der Code ist privat, Einblick gebe ich gern im Gespräch.',
     );
     expect(element.querySelector('.private .node svg')).not.toBeNull();
     expect(element.querySelector('.rail, .panel, .hint')).toBeNull();

@@ -24,12 +24,11 @@ import { DeliveryStatus } from '../../../delivery/delivery-status';
 import { ChainHint } from './chain-hint';
 import { ChainPanel } from './chain-panel';
 
-// DRAFT: texts of the chain, wording to be approved.
 const chainTexts = {
   stations: 'Stationen',
   repo: 'Repo',
   repos: 'Repos',
-  private: 'Code privat. Die Läufe zeige ich im Gespräch.',
+  private: 'Der Code ist privat, Einblick gebe ich gern im Gespräch.',
   hintPointer: 'Klick dich durch die Stationen',
   hintTouch: 'Tippe auf eine Station',
 };
@@ -55,15 +54,6 @@ function standLine({ stand, repoCount }: ChainView): string | null {
   if (!stand || repoCount === 0) return stand;
   const unit = repoCount === 1 ? chainTexts.repo : chainTexts.repos;
   return `${stand} · ${repoCount} ${unit}`;
-}
-
-/** Merely reading localStorage throws where the browser blocks storage. */
-function browserStorage(): Storage | null {
-  try {
-    return localStorage;
-  } catch {
-    return null;
-  }
 }
 
 @Component({
@@ -143,7 +133,7 @@ export class DeliveryChain {
 
   protected tabId = (index: number) => `chain-tab-${index}`;
   protected panelId = (index: number) => `chain-panel-${index}`;
-  /** A measured state as a word too, unless the value already is that word ("teilweise"). */
+  /** A measured state as a word too, unless the value already is that word ("teilweise verifiziert"). */
   protected spoken = ({ state, value }: ChainStation) =>
     MEASURED_STATES.includes(state) &&
     value.toLowerCase() !== deliveryTexts.stateLabels[state].toLowerCase();
@@ -151,7 +141,7 @@ export class DeliveryChain {
   private startHint(): void {
     const rail = this.rail()?.nativeElement;
     if (!rail) return;
-    const hint = new ChainHint(browserStorage());
+    const hint = new ChainHint();
     const lifetime = new AbortController();
     this.watchView(rail, hint, lifetime.signal);
     this.watchActivity(hint, lifetime.signal);

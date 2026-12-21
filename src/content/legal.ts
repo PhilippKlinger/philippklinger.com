@@ -3,7 +3,7 @@
 // Current postal address (Philipp, 2026-11-04).
 export const address = ['Philipp Klinger', 'Ostlandstraße 11', '49504 Lotte'];
 
-// DRAFT: label of the way back from both legal pages (S10).
+// Label of the way back from both legal pages (S10).
 export const legalBack = 'Zurück zur Startseite';
 
 export const imprint = {
@@ -12,7 +12,7 @@ export const imprint = {
 };
 
 export const privacy = {
-  version: 'Stand: November 2026',
+  version: 'Stand: Dezember 2026',
   intro:
     'Diese Website setzt keine Cookies, nutzt keine Analyse- oder Tracking-Werkzeuge und lädt keine Inhalte von Drittanbietern. Schriften und Bilder kommen vom selben Server wie die Seite. Im Folgenden steht, welche Daten trotzdem anfallen und was mit ihnen geschieht.',
   controllerHeading: 'Verantwortlicher',
@@ -44,11 +44,11 @@ export const privacy = {
         'Wenn Sie mir eine E-Mail schreiben, verarbeite ich Ihre Adresse und Ihre Nachricht, um Ihre Anfrage zu beantworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn es um eine Anstellung oder einen Auftrag geht, sonst mein berechtigtes Interesse an der Antwort (Art. 6 Abs. 1 lit. f DSGVO). Das Postfach liegt ebenfalls bei ALL-INKL.COM. Ich lösche die Nachricht, wenn die Anfrage erledigt ist und keine gesetzliche Aufbewahrungspflicht besteht.',
       ],
     },
-    // DRAFT: wording of the sessionStorage paragraph, not yet approved.
+    // The only stored value (home-scroll-restore.ts); a new one has to be named here.
     {
-      heading: 'Scrollposition im Browser',
+      heading: 'Speicherung im Browser',
       paragraphs: [
-        'Die Startseite merkt sich im sessionStorage Ihres Browsers nur die Scrollposition, damit Sie nach dem Zurückgehen an derselben Stelle weiterlesen können. Der Wert wird nicht an den Server übertragen, er verlässt Ihr Gerät nicht und wird gelöscht, wenn die Browser-Sitzung des Tabs endet. Es werden keine Cookies gesetzt und nichts davon dient dem Tracking.',
+        'Die Startseite merkt sich im sessionStorage Ihres Browsers die Scrollposition, damit Sie nach dem Zurückgehen an derselben Stelle weiterlesen können. Der Wert verlässt Ihr Gerät nicht, dient nicht dem Tracking und wird gelöscht, wenn Sie den Tab schließen. Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG: Die Speicherung ist für die von Ihnen genutzte Funktion der Seite unbedingt erforderlich.',
       ],
     },
     {
