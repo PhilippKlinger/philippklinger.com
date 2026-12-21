@@ -791,7 +791,7 @@ test.describe('Ohne JavaScript', () => {
     await expect(delivery(page).locator('[role="tab"], [role="tablist"]')).toHaveCount(0);
     // Without tabs every field names its station in a heading.
     await expect(fields.locator('h3')).toHaveText(stepNames.videoflix);
-    await expect(page.locator('main .links a')).toHaveCount(2);
+    await expect(page.locator('main .links a')).toHaveCount(3);
     await expect(page.locator('main a.back')).toHaveAttribute('href', '/#projekte');
   });
 

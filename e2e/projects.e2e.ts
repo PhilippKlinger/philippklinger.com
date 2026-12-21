@@ -151,7 +151,8 @@ test('[Hosting] unbekannter Slug liefert Status 404', async ({ page }) => {
 });
 
 test('[Spec 16.3] Platzhalter ohne Bild hat das Seitenverhältnis 16:10', async ({ page }) => {
-  await page.goto('/projekte/vps-plattform/');
+  // The page of the site itself is the only one without a preview image.
+  await page.goto('/projekte/portfolio/');
   const media = (await page.locator('main .media').boundingBox())!;
   expect(Math.abs(media.height - (media.width * 10) / 16)).toBeLessThanOrEqual(1);
 });
