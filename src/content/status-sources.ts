@@ -4,6 +4,9 @@ import type { StatusSources } from './status';
 
 const owner = 'PhilippKlinger';
 
+/** Hosts on the VPS. A runner without a connection to them makes status.yml try a new runner. */
+export const vpsHosts = ['videoflix.philipp-klinger.com', 'status.philipp-klinger.com'];
+
 // The same three workflows in the repositories of Videoflix and of the VPS platform.
 const standardChecks = [
   { name: 'CI', file: 'ci.yml', kind: 'tests' },

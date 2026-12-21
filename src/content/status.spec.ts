@@ -1,5 +1,6 @@
 import {
   collectStatus,
+  hasUnreachableHost,
   parseVersionDocument,
   STATUS_SCHEMA_VERSION,
   validateStatus,
@@ -10,7 +11,7 @@ import {
   type StatusDocument,
   type StatusSources,
 } from './status';
-import { statusSources } from './status-sources';
+import { statusSources, vpsHosts } from './status-sources';
 
 const GREEN_SHA = 'a'.repeat(40);
 const OLD_SHA = 'b'.repeat(40);
@@ -563,6 +564,53 @@ describe('collectStatus', () => {
       const { fetch, calls } = fakeFetch([[version, handler]]);
       await collect(fetch);
       expect(callsTo(calls)).toHaveLength(1);
+    });
+  });
+
+  describe('signal for a fresh runner', () => {
+    const unreachable = async (vps: Handler, other: Handler = () => json(internal)) => {
+      const problems: { source: string; reason: string }[] = [];
+      const { fetch } = fakeFetch([
+        [/(videoflix|status)\.philipp-klinger\.com/, vps],
+        [/\/\/philipp-klinger\.com|api\.github\.com/, other],
+      ]);
+      await collectStatus({
+        fetch,
+        sources: statusSources,
+        timeoutMs: 20,
+        retryDelayMs: 0,
+        now: () => new Date(),
+        onProblem: (source, reason) => problems.push({ source, reason }),
+      });
+      return hasUnreachableHost(problems, vpsHosts);
+    };
+    const dropped: Handler = () => {
+      throw new TypeError('fetch failed');
+    };
+
+    it('asks for one when the runner gets no connection to the VPS', async () => {
+      expect(await unreachable(dropped)).toBe(true);
+    });
+
+    it('asks for none when only another host drops the connection', async () => {
+      expect(await unreachable(() => json({ sha: GREEN_SHA }), dropped)).toBe(false);
+    });
+
+    it.each<[string, Handler]>([
+      ['HTTP 502', () => json(internal, { status: 502 })],
+      ['unexpected content', () => html()],
+    ])('asks for none after %s from the VPS', async (_name, handler) => {
+      expect(await unreachable(handler)).toBe(false);
+    });
+
+    it('covers every host the sources ask on the VPS', () => {
+      const asked = Object.values(statusSources.projects).flatMap((project) => [
+        ...project.versionEndpoints.map(({ url }) => url),
+        ...(project.uptime ? [project.uptime.baseUrl] : []),
+      ]);
+      const hosts = new Set(asked.map((url) => new URL(url).hostname));
+      hosts.delete('philipp-klinger.com'); // static webspace, not the VPS
+      expect([...hosts].sort()).toEqual([...vpsHosts].sort());
     });
   });
 

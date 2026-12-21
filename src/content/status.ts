@@ -291,6 +291,19 @@ function describeError(error: unknown): string {
   return NETWORK_ERROR;
 }
 
+/**
+ * True if one of the hosts gave no connection at all. Some runners never reach the VPS, and a new
+ * attempt only helps on another runner. An HTTP error is an answer and stays the result.
+ */
+export function hasUnreachableHost(
+  problems: { source: string; reason: string }[],
+  hosts: readonly string[],
+): boolean {
+  return problems.some(
+    ({ source, reason }) => reason === NETWORK_ERROR && hosts.includes(new URL(source).hostname),
+  );
+}
+
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
