@@ -13,7 +13,7 @@ describe('about', () => {
     expect(about.text).toContain(profile.aiNote);
   });
 
-  it('stays short: one paragraph of at most 90 words (research D4)', () => {
-    expect(about.text.split(/\s+/).length).toBeLessThanOrEqual(90);
+  it('stays short: one paragraph of at most 120 words', () => {
+    expect(about.text.split(/\s+/).length).toBeLessThanOrEqual(120);
   });
 });

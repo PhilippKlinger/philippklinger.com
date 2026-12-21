@@ -186,6 +186,8 @@ export interface CollectOptions {
   now: () => Date;
   token?: string;
   timeoutMs?: number;
+  /** Pause before the second and last attempt after a network error. */
+  retryDelayMs?: number;
   /** Receives the source URL and a short reason, never response content. */
   onProblem?: (source: string, reason: string) => void;
 }
@@ -196,6 +198,7 @@ interface Context {
   fetch: FetchLike;
   token: string | undefined;
   timeoutMs: number;
+  retryDelayMs: number;
   problem: (source: string, reason: string) => void;
 }
 
@@ -210,6 +213,8 @@ const GITHUB_API = 'https://api.github.com';
 const GITHUB = 'https://github.com';
 const DEFAULT_BRANCH = 'main';
 const DEFAULT_TIMEOUT_MS = 15_000;
+const DEFAULT_RETRY_DELAY_MS = 3_000;
+const NETWORK_ERROR = 'network error';
 const MAX_STRING_LENGTH = 300;
 
 const VERSION_SHA = /^[0-9a-f]{7,40}$/;
@@ -283,15 +288,21 @@ function describeError(error: unknown): string {
   const name = error instanceof Error ? error.name : '';
   if (name === 'TimeoutError' || name === 'AbortError') return 'timeout';
   if (name === 'SyntaxError') return 'invalid JSON';
-  return 'network error';
+  return NETWORK_ERROR;
 }
 
-/** The only place that talks to the network. Returns null on any kind of failure. */
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * The only place that talks to the network. Returns null on any kind of failure. A network error
+ * gets one more attempt, because a short drop would otherwise stay on the site until the next run.
+ */
 async function request<T>(
   ctx: Context,
   url: string,
   headers: Record<string, string>,
   read: (response: Response) => Promise<T | null> | T | null,
+  isRetry = false,
 ): Promise<T | null> {
   try {
     const response = await ctx.fetch(url, {
@@ -306,7 +317,12 @@ async function request<T>(
     if (result === null) ctx.problem(url, 'unexpected content');
     return result;
   } catch (error) {
-    ctx.problem(url, describeError(error));
+    const reason = describeError(error);
+    if (reason === NETWORK_ERROR && !isRetry) {
+      await pause(ctx.retryDelayMs);
+      return request(ctx, url, headers, read, true);
+    }
+    ctx.problem(url, reason);
     return null;
   }
 }
@@ -906,6 +922,7 @@ export async function collectStatus(options: CollectOptions): Promise<StatusDocu
     fetch: options.fetch,
     token: options.token,
     timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    retryDelayMs: options.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS,
     problem: options.onProblem ?? (() => undefined),
   };
   const entries = await Promise.all(

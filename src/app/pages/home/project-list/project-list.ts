@@ -15,7 +15,6 @@ import { DeliveryStatus } from '../../../delivery/delivery-status';
 import { ProjectRow, RowContent } from './project-row/project-row';
 import { RowPreview } from './row-preview/row-preview';
 
-// DRAFT: ring texts and the status of the reports row, wording to be approved (PK-23).
 const detailsRing = 'Details';
 
 function reportRow(): RowContent {
@@ -27,8 +26,7 @@ function reportRow(): RowContent {
     href: reportCard.cta.url,
     external: true,
     preview: reportCard.preview,
-    // Counted from the list when shown, so the number cannot drift from the reports.
-    signal: { state: 'verified', status: `${reportCard.reports.length} Berichte`, when: '' },
+    signal: { state: 'verified', status: reportCard.status, when: '' },
     ring: 'Zum Blog ↗',
   };
 }

@@ -97,7 +97,6 @@ const OPTIONAL_PROJECTS: ProjectKey[] = ['vps-plattform', 'neuro-check-in', 'bui
 const STATIONS: StationKey[] = ['code', 'checks', 'supplyChain', 'live', 'stability', 'restore'];
 const OPERATING_SOURCES: StepSource[] = ['live', 'stability'];
 
-// DRAFT: all texts of Software Delivery, wording to be approved (PK-23).
 export const deliveryTexts = {
   title: 'Software Delivery',
   refreshFailed: 'Der aktuelle Stand ist gerade nicht abrufbar.',
@@ -105,10 +104,10 @@ export const deliveryTexts = {
   howBuilt: 'Wie es gebaut ist',
   architecture: 'Architektur',
   decision: 'Entscheidung',
-  failure: 'Fehler',
+  failure: 'Fehler & Fix',
   stateLabels: {
-    verified: 'Belegt',
-    partial: 'Teilweise',
+    verified: 'Verifiziert',
+    partial: 'Teilweise verifiziert',
     deviation: 'Abweichung',
     unavailable: 'Nicht abrufbar',
     notSetUp: 'Noch nicht eingerichtet',
@@ -116,8 +115,7 @@ export const deliveryTexts = {
   } satisfies Record<StepState, string>,
 } as const;
 
-// DRAFT: wording to be approved (PK-23).
-const UNAVAILABLE_SENTENCE = 'Dieser Beleg ist gerade nicht abrufbar.';
+const UNAVAILABLE_SENTENCE = 'Dieser Nachweis ist gerade nicht abrufbar.';
 
 // Fixed time zone, so the prerendered page and the browser render the same text.
 const timeZone = 'Europe/Berlin';
@@ -263,7 +261,7 @@ function hasPublicLink(step: MeasuredStep, status: Status): boolean {
   return links.some((link) => link.url.startsWith('https://'));
 }
 
-/** "Belegt" needs a public link (spec 5). Without a sentence for partial it is not available. */
+/** "Verifiziert" needs a public link (spec 5). Without a sentence for partial it is not available. */
 function settledState(state: StepState, step: MeasuredStep, hasLink: boolean): StepState {
   const claimed = state === 'verified' && !hasLink ? 'partial' : state;
   return claimed === 'partial' && !step.sentences.partial ? 'unavailable' : claimed;
@@ -345,13 +343,11 @@ function statesWith(
   );
 }
 
-// DRAFT: signal text, wording to be approved (PK-23).
 function lastRun(runs: WorkflowSignal[]): string {
   const day = formatTime(dayFormat, latestTime(runs));
   return day === null ? '' : `zuletzt ${day}`;
 }
 
-// DRAFT: signal text, wording to be approved (PK-23).
 function operatingSignal(
   plan: DeliveryPlan,
   steps: DeliveryStepView[],
@@ -365,14 +361,13 @@ function operatingSignal(
     return {
       state: 'verified',
       status: plan.runningLabel,
-      when: share === null ? stand : `${share} (24 h)`,
+      when: share === null ? stand : `${share} Uptime (24 h)`,
     };
   return states.includes('deviation')
     ? { state: 'deviation', status: 'Abweichung im Betrieb', when: stand }
     : null;
 }
 
-// DRAFT: signal text, wording to be approved (PK-23).
 function checksSignal(
   plan: DeliveryPlan,
   steps: DeliveryStepView[],
@@ -381,7 +376,7 @@ function checksSignal(
   const states = statesWith(plan, steps, ['checks']);
   const runs = runsOf(status, 'check');
   if (states.includes('deviation'))
-    return { state: 'deviation', status: 'Prüfung rot', when: lastRun(runs) };
+    return { state: 'deviation', status: 'CI rot', when: lastRun(runs) };
   if (!states.includes('verified')) return null;
   return {
     state: 'verified',
@@ -390,13 +385,11 @@ function checksSignal(
   };
 }
 
-// DRAFT: signal text, wording to be approved (PK-23).
 const NO_SIGNAL: Signal = { state: 'unavailable', status: 'Stand nicht abrufbar', when: '' };
 
-// DRAFT: signal text, wording to be approved (PK-23).
 function fallbackSignal(steps: DeliveryStepView[], stand: string): Signal {
   const hasProof = steps.some((step) => step.state === 'verified' || step.state === 'partial');
-  return hasProof ? { state: 'partial', status: 'Teilweise belegt', when: stand } : NO_SIGNAL;
+  return hasProof ? { state: 'partial', status: 'Teilweise verifiziert', when: stand } : NO_SIGNAL;
 }
 
 function signalOf(plan: DeliveryPlan, steps: DeliveryStepView[], snapshot: Snapshot): Signal {

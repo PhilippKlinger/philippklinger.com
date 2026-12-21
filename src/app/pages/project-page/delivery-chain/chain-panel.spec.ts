@@ -10,7 +10,7 @@ function station(fields: Partial<ChainStation> = {}): ChainStation {
     name: 'Tests & Security-Checks',
     toNext: null,
     state: 'verified',
-    value: '1 von 1 passing',
+    value: '1 von 1 grün',
     sentence: 'Jeder Commit läuft durch die Pipeline.',
     table: {
       head: ['Repo', 'CI', 'Commit'],
@@ -67,7 +67,7 @@ describe('ChainPanel', () => {
     const cells = [...panel.querySelectorAll('tbody tr:first-child td')];
     expect(cells.map((cell) => cell.getAttribute('data-label'))).toEqual([null, 'CI', 'Commit']);
     expect(cells[1].querySelector('a')?.getAttribute('href')).toBe('https://github.com/run');
-    expect(cells[1].querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('passing');
+    expect(cells[1].querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('erfolgreich');
     expect(cells[2].querySelector('[data-sha]')?.getAttribute('data-sha')).toBe('82dcf43');
   });
 
@@ -82,7 +82,7 @@ describe('ChainPanel', () => {
     TestBed.resetTestingModule();
     const verify = render(station({ verify: command })).querySelector('details.verify');
 
-    expect(verify?.querySelector('summary')?.textContent).toContain('Selbst prüfen');
+    expect(verify?.querySelector('summary')?.textContent).toContain('Signatur selbst prüfen');
     expect(verify?.querySelector('pre')?.textContent).toBe(command);
   });
 });

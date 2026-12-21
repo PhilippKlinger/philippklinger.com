@@ -62,14 +62,14 @@ export const statusSources: StatusSources = {
             { name: 'Deploy preview', file: 'deploy.yml', kind: 'deploy', job: 'Deploy preview' },
           ],
           // The deploy attests the built files, so the live file itself proves its origin.
-          attestation: { kind: 'file', url: 'https://preview.philipp-klinger.com/version.json' },
+          attestation: { kind: 'file', url: 'https://philipp-klinger.com/version.json' },
         },
       ],
       versionEndpoints: [
         {
           component: 'site',
           repo: `${owner}/philippklinger.com`,
-          url: 'https://preview.philipp-klinger.com/version.json',
+          url: 'https://philipp-klinger.com/version.json',
         },
       ],
       uptime: { baseUrl: 'https://status.philipp-klinger.com', slug: 'portfolio' },

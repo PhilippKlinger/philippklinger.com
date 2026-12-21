@@ -23,10 +23,10 @@ describe('StateBadge', () => {
   it('shows a given word instead of the label of the state', () => {
     const fixture = TestBed.createComponent(StateBadge);
     fixture.componentRef.setInput('state', 'deviation');
-    fixture.componentRef.setInput('label', 'Prüfung rot');
+    fixture.componentRef.setInput('label', 'CI rot');
     fixture.detectChanges();
     const badge = (fixture.nativeElement as HTMLElement).querySelector('span.state-deviation');
-    expect(badge?.textContent?.trim()).toBe('Prüfung rot');
+    expect(badge?.textContent?.trim()).toBe('CI rot');
   });
 
   it.each(stepStates)('shows icon and word for %s', (state) => {

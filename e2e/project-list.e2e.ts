@@ -255,10 +255,12 @@ test.describe('Liste', () => {
     await expect(signal(page, 'VPS-Plattform')).toHaveText('CI grün');
     await expect(row(page, 'VPS-Plattform').locator('.signal-when')).toHaveText('zuletzt 10.11.');
     await expect(signal(page, 'Neuro Check-in')).toHaveText('Website erreichbar');
-    await expect(row(page, 'Neuro Check-in').locator('.signal-when')).toHaveText('100 % (24 h)');
+    await expect(row(page, 'Neuro Check-in').locator('.signal-when')).toHaveText(
+      '100 % Uptime (24 h)',
+    );
     await expect(signal(page, 'Buildorder')).toHaveText('CI grün');
     await expect(row(page, 'Buildorder').locator('.signal-when')).toHaveText('zuletzt 10.11.');
-    await expect(signal(page, 'Security, Linux und Container')).toHaveText('4 Berichte');
+    await expect(signal(page, 'Security, Linux und Container')).toHaveText('Blog');
   });
 
   test('[Spec 11] Browser-Zurück stellt die Scroll-Position der Startseite wieder her', async ({
@@ -608,7 +610,7 @@ test.describe('Status im Browser', () => {
   test('[Spec 6.1] der erfolgreiche Abruf erreicht die Zeilen', async ({ page }) => {
     await serveStatus(page, statusFile(failChecks));
     await page.goto('/');
-    await expect(signal(page, 'Videoflix')).toHaveText('Prüfung rot');
+    await expect(signal(page, 'Videoflix')).toHaveText('CI rot');
     await expect(row(page, 'Videoflix').locator('.signal .state-deviation')).toBeVisible();
     await expect(signal(page, 'VPS-Plattform')).toHaveText('CI grün');
     await expect(notice(page)).toBeEmpty();

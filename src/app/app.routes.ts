@@ -28,7 +28,7 @@ export const routes: Routes = [
     title: `${profile.name} – ${profile.role}`,
     data: {
       description:
-        'Philipp Klinger, Software Engineer für Fullstack und DevSecOps: Projekte mit automatisierten Tests, CI/CD, Security-Checks und Operations.',
+        'Ich entwickle Full-Stack-Anwendungen und betreibe sie selbst, von CI/CD über Security-Checks bis Monitoring. Projekte, Skills und Kontakt.',
     },
   },
   {

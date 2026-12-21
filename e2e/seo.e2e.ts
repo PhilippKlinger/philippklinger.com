@@ -102,7 +102,7 @@ test.describe('Open Graph', () => {
       const meta = (attribute: string) =>
         page.locator(`meta[${attribute}]`).getAttribute('content');
       expect(await meta('property="og:image"'), 'og:image: absolute URL').toBe(
-        `${siteUrl}/images/og.png`,
+        `${siteUrl}/images/og-v2.png`,
       );
       expect(await meta('property="og:image:width"')).toBe('1200');
       expect(await meta('property="og:image:height"')).toBe('630');

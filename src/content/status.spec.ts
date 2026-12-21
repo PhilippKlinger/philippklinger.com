@@ -180,6 +180,7 @@ function collect(fetch: FetchLike, sources: StatusSources = statusSources, timeo
     sources,
     token: 'test-github-token',
     timeoutMs,
+    retryDelayMs: 0,
     now: () => new Date('2026-11-05T12:00:00Z'),
   });
 }
@@ -351,7 +352,7 @@ describe('collectStatus', () => {
 
   it('hashes the live file to look up the attestation of a static site', async () => {
     const { fetch, calls } = fakeFetch([
-      [/preview\.philipp-klinger\.com\/version\.json/, () => new Response('abc')],
+      [/\/\/philipp-klinger\.com\/version\.json/, () => new Response('abc')],
     ]);
     await collect(fetch);
     // SHA-256 of "abc".
@@ -507,6 +508,61 @@ describe('collectStatus', () => {
       });
       expect(problems).toContainEqual(expect.stringContaining('HTTP 404'));
       expect(problems.join()).not.toContain('db.internal');
+    });
+  });
+
+  describe('retry after a network error', () => {
+    const version = /videoflix\.philipp-klinger\.com\/api\/version/;
+    const callsTo = (calls: { url: string }[]) => calls.filter(({ url }) => version.test(url));
+
+    it('asks a second time and uses the answer', async () => {
+      let attempts = 0;
+      const { fetch, calls } = fakeFetch([
+        [
+          version,
+          () => {
+            attempts++;
+            if (attempts === 1) throw new TypeError('fetch failed');
+            return json({ sha: GREEN_SHA });
+          },
+        ],
+      ]);
+      const { videoflix } = (await collect(fetch)).projects;
+      expect(callsTo(calls)).toHaveLength(2);
+      expect(videoflix.live.signals.components[0].deployedSha).toBe(GREEN_SHA);
+    });
+
+    it('gives up after the second network error and reports it once', async () => {
+      const problems: string[] = [];
+      const { fetch, calls } = fakeFetch([
+        [
+          version,
+          () => {
+            throw new TypeError('fetch failed');
+          },
+        ],
+      ]);
+      await collectStatus({
+        fetch,
+        sources: statusSources,
+        retryDelayMs: 0,
+        now: () => new Date(),
+        onProblem: (source, reason) => problems.push(`${source} ${reason}`),
+      });
+      expect(callsTo(calls)).toHaveLength(2);
+      expect(problems.filter((problem) => version.test(problem))).toEqual([
+        'https://videoflix.philipp-klinger.com/api/version network error',
+      ]);
+    });
+
+    it.each<[string, Handler]>([
+      ['HTTP 500', () => json(internal, { status: 500 })],
+      ['invalid JSON', () => new Response('{"sha": "')],
+      ['timeout', hang],
+    ])('does not ask again after %s', async (_name, handler) => {
+      const { fetch, calls } = fakeFetch([[version, handler]]);
+      await collect(fetch);
+      expect(callsTo(calls)).toHaveLength(1);
     });
   });
 
@@ -1092,6 +1148,14 @@ describe('statusSources', () => {
       'neuro-check-in',
       'buildorder',
     ]);
+  });
+
+  // The station "Deployment" says what runs live, and the live site is Production.
+  it('measures the site on Production, not on the preview', () => {
+    const { versionEndpoints, repos } = statusSources.projects.portfolio;
+    const production = 'https://philipp-klinger.com/version.json';
+    expect(versionEndpoints.map(({ url }) => url)).toEqual([production]);
+    expect(repos[0].attestation).toEqual({ kind: 'file', url: production });
   });
 
   // The plugin builds no image and runs nowhere: its repository, CI and Scorecard are the proof.

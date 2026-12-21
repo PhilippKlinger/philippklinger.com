@@ -50,7 +50,8 @@ describe('projects', () => {
     const videoflix = projects.find((project) => project.slug === 'videoflix');
     expect(videoflix?.links).toEqual([
       { label: 'Live ansehen', url: 'https://videoflix.philipp-klinger.com' },
-      { label: 'Code auf GitHub', url: 'https://github.com/PhilippKlinger/videoflix-backend' },
+      { label: 'Frontend auf GitHub', url: 'https://github.com/PhilippKlinger/videoflix-frontend' },
+      { label: 'Backend auf GitHub', url: 'https://github.com/PhilippKlinger/videoflix-backend' },
     ]);
   });
 
@@ -65,11 +66,15 @@ describe('projects', () => {
     ]);
   });
 
-  it('links the VPS platform to the status page, then both measured repositories', () => {
+  it('links the VPS platform to the status page, then its repositories', () => {
     const platform = projects.find((project) => project.slug === 'vps-plattform');
     expect(platform?.title).toBe('VPS-Plattform');
     expect(platform?.links).toEqual([
       { label: 'Statusseite', url: 'https://status.philipp-klinger.com' },
+      {
+        label: 'Incident-Assistent auf GitHub',
+        url: 'https://github.com/PhilippKlinger/vps-incident-assistant',
+      },
       { label: 'Edge-Proxy auf GitHub', url: 'https://github.com/PhilippKlinger/vps-edge' },
       { label: 'Monitoring auf GitHub', url: 'https://github.com/PhilippKlinger/vps-monitoring' },
     ]);
@@ -100,15 +105,16 @@ describe('projects', () => {
     }
   });
 
-  it.each(projects)('"$title" has chips', (project) => {
-    expect(project.chips.length).toBeGreaterThan(0);
+  // The card shows four chips; a fifth would be lost without a sign.
+  it.each(projects)('"$title" has exactly four chips', (project) => {
+    expect(project.chips).toHaveLength(4);
   });
 
   it.each<[string, string[]]>([
-    ['videoflix', ['CI/CD', 'Docker', 'Security-Checks', 'SBOM', 'Monitoring']],
-    ['neuro-check-in', ['React Native', 'TypeScript', 'SQLite', 'E2E-Tests']],
-    ['vps-plattform', ['Docker Compose', 'Caddy', 'Uptime Kuma', 'GitHub Actions', 'Trivy']],
-    ['buildorder', ['Node.js', 'Claude Code', 'GitHub Actions']],
+    ['videoflix', ['CI/CD', 'Security-Checks', 'SBOM', 'Monitoring']],
+    ['neuro-check-in', ['Expo', 'GitHub Actions', 'SBOM', 'Sentry']],
+    ['vps-plattform', ['GitHub Actions', 'Smoke-Tests', 'Trivy', 'FastAPI']],
+    ['buildorder', ['Agentic Coding', 'GitHub Actions', 'CodeQL', 'Signed Releases']],
   ])('"%s" has the chips of the spec', (slug, chips) => {
     expect(projects.find((project) => project.slug === slug)?.chips).toEqual(chips);
   });
@@ -116,19 +122,19 @@ describe('projects', () => {
   it.each<[string, string]>([
     [
       'videoflix',
-      'Fullstack-Streaming-Plattform mit Angular, Django REST Framework und PostgreSQL; asynchrone Videoverarbeitung mit Redis/RQ, JWT-Auth und rollenbasierte Zugriffe.',
+      'Full-Stack-Streaming-Plattform mit Angular, Django REST Framework und PostgreSQL. Ein Background Worker (Redis/RQ) wandelt hochgeladene Videos in HLS um, Zugriffe sind über JWT-Auth und Rollen geregelt.',
     ],
     [
       'neuro-check-in',
-      'Eigene Android-App zur Selbstreflexion im Google Play Store mit React Native und TypeScript; Offline-Datenspeicherung mit SQLite, PDF-Export sowie automatisierte Unit- und E2E-Tests.',
+      'Eigene Android-App zur Selbstreflexion im Google Play Store, entwickelt mit React Native und TypeScript. Check-ins liegen offline in SQLite auf dem Gerät und lassen sich als PDF exportieren. Unit- und E2E-Tests (Maestro) decken die wichtigsten Abläufe ab.',
     ],
     [
       'vps-plattform',
-      'Gemeinsame Infrastruktur für die Projekte auf einem VPS, als Code beschrieben: Edge-Proxy mit TLS und Sicherheits-Headern, Monitoring mit öffentlicher Statusseite und eine CI, die bei jeder Änderung die echte Konfiguration startet und auf Sicherheitszusagen prüft.',
+      'Produktivbetrieb auf einem VPS mit Docker Compose, Caddy und Uptime Kuma, Konfiguration versioniert in Git. Fällt ein Dienst aus, öffnet ein Incident-Assistent ein GitHub-Issue und benennt per LLM (Amazon Bedrock) die wahrscheinlich auslösende Änderung. In den Evals lag er in 22 von 23 Fällen richtig.',
     ],
     [
       'buildorder',
-      'Plugin für Claude Code, das um den Agenten herum die Engineering-Standards aufbaut: geführte Einrichtung eines Workspace mit Doc-Map in einem privaten Docs-Repo, Hooks als Leitplanken für Commits und Steuerdateien und eine CI-Pipeline mit Security-Checks für neue Projekte. Öffentlich auf GitHub veröffentlicht.',
+      'Open-Source-Plugin für Claude Code, geschrieben in JavaScript (Node.js). Ein geführtes Setup legt Projektregeln für den KI-Agenten an, Hooks prüfen seine Commits, und neue Projekte starten direkt mit einer CI-Pipeline samt Tests und Security-Checks.',
     ],
   ])('"%s" has the text of the spec', (slug, summary) => {
     expect(projects.find((project) => project.slug === slug)?.summary).toBe(summary);
@@ -138,7 +144,7 @@ describe('projects', () => {
   it('describes Buildorder as published, not as a pre-release', () => {
     const buildorder = projects.find((project) => project.slug === 'buildorder');
     expect(buildorder?.description).toBe(
-      'Buildorder: Plugin für Claude Code, das Workspace, Doc-Map, Hooks und eine CI-Pipeline mit Security-Checks einrichtet. Öffentlich auf GitHub.',
+      'Open-Source-Plugin für Claude Code: Projektregeln für den KI-Agenten, Hooks gegen Secrets in Commits und eine CI-Pipeline für neue Projekte.',
     );
   });
 

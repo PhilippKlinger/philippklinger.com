@@ -16,11 +16,11 @@ describe('ProjectList', () => {
     expect(titles).toEqual([...projects.map((project) => project.title), reportCard.title]);
   });
 
-  it('shows at most four tech entries per project', () => {
-    const videoflix = projects.find((project) => project.slug === 'videoflix')!;
-    expect(videoflix.chips.length).toBeGreaterThan(4);
-    const [first] = renderRows();
-    expect(first.querySelector('.tech')?.textContent).toBe(videoflix.chips.slice(0, 4).join(' · '));
+  it('shows the four chips of each project', () => {
+    const rows = renderRows();
+    for (const [index, project] of projects.entries()) {
+      expect(rows[index].querySelector('.tech')?.textContent).toBe(project.chips.join(' · '));
+    }
   });
 
   it('links each project to its page with a trailing slash and the ring "Details"', () => {
@@ -98,16 +98,8 @@ describe('ProjectList', () => {
     });
   });
 
-  // One report more in the list must show up in the count, so it cannot be a fixed number.
-  it('counts the reports from their list', () => {
-    reportCard.reports.push(reportCard.reports[0]);
-    try {
-      const reports = renderRows().at(-1)!;
-      expect(reports.querySelector('.signal .state')?.textContent?.trim()).toBe(
-        `${reportCard.reports.length} Berichte`,
-      );
-    } finally {
-      reportCard.reports.pop();
-    }
+  it('names the blog in the status line of the reports, without a count that could go stale', () => {
+    const reports = renderRows().at(-1)!;
+    expect(reports.querySelector('.signal .state')?.textContent?.trim()).toBe('Blog');
   });
 });

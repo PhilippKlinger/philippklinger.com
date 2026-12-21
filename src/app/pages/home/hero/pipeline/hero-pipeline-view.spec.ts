@@ -174,11 +174,11 @@ describe('HeroPipelineView', () => {
     it('keeps the name of the pause control and only presses it (WAI-ARIA APG)', async () => {
       const host = await moving(proven());
       const pause = host.querySelector<HTMLButtonElement>('.pause')!;
-      expect(pause.getAttribute('aria-label')).toBe('Bewegung anhalten');
+      expect(pause.getAttribute('aria-label')).toBe('Animation pausieren');
       expect(pause.getAttribute('aria-pressed')).toBe('false');
       pause.click();
       await TestBed.inject(ApplicationRef).whenStable();
-      expect(pause.getAttribute('aria-label')).toBe('Bewegung anhalten');
+      expect(pause.getAttribute('aria-label')).toBe('Animation pausieren');
       expect(pause.getAttribute('aria-pressed')).toBe('true');
     });
   });

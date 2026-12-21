@@ -13,7 +13,6 @@
 
   <div class="body">
     <h2 id="about-title" i18n>Über mich</h2>
-    <!-- DRAFT -->
     <p class="motto">{{ about.motto }}</p>
     <!-- Prerendered fully drawn; after hydration the line only waits when it is still below. -->
     <div #path class="path" [attr.data-line]="line()">
@@ -28,7 +27,6 @@
         }
       </ol>
     </div>
-    <!-- DRAFT -->
     <p class="text">{{ about.text }}</p>
   </div>
 </section>

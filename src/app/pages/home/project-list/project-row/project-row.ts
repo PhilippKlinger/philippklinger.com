@@ -20,12 +20,12 @@ export interface RowContent {
   ring: string;
 }
 
-// DRAFT: CTA texts, wording to be approved (PK-23). The only external row is the reports row.
+// The only external row is the reports row.
 const ctas = {
   details: { text: 'Details ansehen', arrow: '→' },
   external: { text: 'Alle Berichte ansehen', arrow: '↗' },
 };
-// DRAFT: label of the disclosure on phones (c).
+// Label of the disclosure on phones (c).
 const foldLabel = 'Mehr';
 
 /** The whole row is one link, with no other link inside. */

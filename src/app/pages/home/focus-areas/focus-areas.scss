@@ -1,8 +1,8 @@
 @use 'breakpoints' as bp;
 
-// Room for three lines of description and a little air, so the tool lists of cards side by side
+// Room for four lines of description and a little air, so the tool lists of cards side by side
 // start at the same height (S6, variant B).
-$description-height: 4.8em;
+$description-height: 6.3em;
 
 :host {
   display: block;

@@ -474,7 +474,7 @@
           {
             "kind": "version-endpoint",
             "source": "site",
-            "url": "https://preview.philipp-klinger.com/version.json"
+            "url": "https://philipp-klinger.com/version.json"
           }
         ]
       },

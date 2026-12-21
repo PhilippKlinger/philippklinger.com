@@ -2,11 +2,10 @@ import { Component, input } from '@angular/core';
 import { ChainStation, ChainTable } from '../../../../content/delivery-chain';
 import { ExternalLink } from '../../../external-link';
 
-// DRAFT: texts of the field, wording to be approved.
 const panelTexts = {
-  verify: 'Selbst prüfen',
-  passing: 'passing',
-  failed: 'failed',
+  verify: 'Signatur selbst prüfen',
+  passing: 'erfolgreich',
+  failed: 'nicht erfolgreich',
 };
 
 /** The field of one station: what it proves, its table and, for an attested image, the command. */

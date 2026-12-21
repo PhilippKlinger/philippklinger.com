@@ -4,47 +4,46 @@ import type { DeliveryPlan, FixedStep, MeasuredStep } from './software-delivery'
 
 type Sentences = MeasuredStep['sentences'];
 
-// DRAFT: all sentences, wording to be approved (PK-23).
 const codeSentences: Sentences = {
-  verified: 'Jede Änderung ist versioniert und nachvollziehbar.',
+  verified: 'Der Code ist öffentlich, main ist per Ruleset geschützt.',
   partial: 'Ein Teil der Repos ist nicht abrufbar.',
-  deviation: 'Der Schutz des Hauptzweigs ist nicht durchgängig aktiv.',
+  deviation: 'Nicht in jedem Repo ist main per Ruleset geschützt.',
 };
 const checkSentences: Sentences = {
-  verified: 'Jede Änderung wird automatisch getestet und auf Schwachstellen geprüft.',
-  partial: 'Ein Teil der Prüfungen ist nicht abrufbar.',
-  deviation: 'Mindestens eine Prüfung lief zuletzt nicht erfolgreich.',
+  verified: 'Alle Tests und Security-Checks auf main sind grün.',
+  partial: 'Ein Teil der Checks ist nicht abrufbar.',
+  deviation: 'Mindestens ein Check auf main ist rot.',
 };
-// The CI of the VPS platform starts the real stack and scans it, it runs no tests.
+// The CI of the VPS platform starts the stacks and scans them, it runs no unit tests.
 const platformCheckSentences: Sentences = {
-  // DRAFT
-  verified: 'Jede Änderung startet die echte Konfiguration und wird auf Schwachstellen geprüft.',
-  partial: checkSentences.partial,
-  deviation: checkSentences.deviation,
+  ...checkSentences,
+  verified:
+    'Smoke-Tests gegen die gestarteten Stacks, Trivy-Scans und Security-Checks auf main sind grün.',
 };
 const signedBuildSentences: Sentences = {
-  verified: 'Das Release ist signiert, seine Bestandteile sind aufgelistet.',
+  verified:
+    'Der Build hat eine signierte Build Provenance; SBOM des Repos und OpenSSF Scorecard sind öffentlich.',
   partial: 'Ein Teil der Nachweise liegt vor.',
-  unsigned: 'Die Bestandteile sind aufgelistet, die Signatur fehlt noch.',
-  deviation: 'Für den gebauten Stand fehlt ein Herkunftsnachweis.',
-  notSetUp: 'Hier steht künftig, dass das Release signiert ist.',
+  unsigned: 'Die SBOM liegt vor, die Signatur fehlt noch.',
+  deviation: 'Für den aktuellen Build fehlt die Build Provenance.',
+  notSetUp: 'Hier steht künftig die Signatur des Builds.',
 };
 const deploymentSentences: Sentences = {
-  verified: 'Live läuft genau der geprüfte Stand.',
-  partial: 'Ein Teil der Dienste läuft nachweislich auf dem geprüften Stand.',
-  deviation: 'Die laufende Version weicht vom zuletzt geprüften Commit ab.',
+  verified: 'Live läuft exakt der Commit des letzten grünen CI-Laufs.',
+  partial: 'Nur für einen Teil der Dienste ist der Live-Commit nachgewiesen.',
+  deviation: 'Der Live-Commit weicht vom letzten grünen CI-Lauf ab.',
   deployRunFailed: 'Der letzte Deploy-Lauf war nicht erfolgreich.',
-  // DRAFT
-  deployRunOnly: 'Der letzte Deploy-Lauf war erfolgreich, der laufende Stand ist nicht abrufbar.',
-  notSetUp: 'Hier steht künftig, dass live genau der geprüfte Stand läuft.',
+  deployRunOnly: 'Der letzte Deploy-Lauf war erfolgreich, der Live-Commit ist nicht abrufbar.',
+  notSetUp: 'Hier steht künftig der Abgleich von Live-Commit und CI.',
 };
 const monitoringSentences: Sentences = {
-  verified: 'Der Dienst wird überwacht, hier ist die Verfügbarkeit.',
-  deviation: 'Mindestens ein überwachter Dienst ist gerade nicht erreichbar.',
-  notSetUp: 'Hier steht künftig, ob der Dienst erreichbar ist.',
+  verified: 'Uptime Kuma meldet alle Monitore als up.',
+  deviation: 'Mindestens ein Monitor in Uptime Kuma ist down.',
+  notSetUp: 'Hier steht künftig die Uptime.',
 };
 const restoreSentences: Sentences = {
-  verified: 'Das Backup wurde wirklich eingespielt.',
+  verified:
+    'Ein Backup wurde in eine separate Datenbank eingespielt: Die Kerntabellen sind gefüllt, alle referenzierten Mediendateien liegen im Archiv.',
   deviation: 'Der letzte Restore-Test ist fehlgeschlagen.',
   notSetUp: 'Hier steht künftig, wann ein Backup zuletzt eingespielt wurde.',
 };
@@ -54,14 +53,15 @@ function privateStep(name: string, arrowToNext?: string): FixedStep {
     name,
     arrowToNext,
     state: 'private',
-    sentence: 'Der Code ist privat, Läufe zeige ich im Gespräch.',
+    sentence:
+      'Der Code ist privat. Die CI prüft Lint, Typen, Unit-Tests, Secrets und Abhängigkeiten, Einblick gebe ich gern im Gespräch.',
   };
 }
 
 export const deliveryPlans: Record<string, DeliveryPlan> = {
   videoflix: {
     statusKey: 'videoflix',
-    runningLabel: 'Läuft in Produktion',
+    runningLabel: 'Live in Production',
     repoLabels: {
       'PhilippKlinger/videoflix-backend': 'Backend',
       'PhilippKlinger/videoflix-frontend': 'Frontend',
@@ -108,7 +108,6 @@ export const deliveryPlans: Record<string, DeliveryPlan> = {
   },
   'neuro-check-in': {
     statusKey: 'neuro-check-in',
-    // DRAFT
     runningLabel: 'Website erreichbar',
     steps: [
       privateStep('Code & Tests', 'Release'),
@@ -123,7 +122,6 @@ export const deliveryPlans: Record<string, DeliveryPlan> = {
           },
         ],
       },
-      // DRAFT
       { name: 'Website', sources: ['stability'], setUp: true, sentences: monitoringSentences },
     ],
   },
@@ -131,9 +129,8 @@ export const deliveryPlans: Record<string, DeliveryPlan> = {
   // has no version endpoint (plan VPS platform, E4).
   'vps-plattform': {
     statusKey: 'vps-plattform',
-    // DRAFT
-    runningLabel: 'Läuft in Produktion',
-    // DRAFT
+    // Only the status page has a monitor, so the label claims no more than that.
+    runningLabel: 'Statusseite erreichbar',
     repoLabels: {
       'PhilippKlinger/vps-edge': 'Edge-Proxy',
       'PhilippKlinger/vps-monitoring': 'Monitoring',
@@ -154,7 +151,7 @@ export const deliveryPlans: Record<string, DeliveryPlan> = {
         sentences: platformCheckSentences,
       },
       // Own status page since 12.11. (E5), with the monitor "Statusseite" only (q11).
-      { name: 'Betrieb', sources: ['stability'], setUp: true, sentences: monitoringSentences },
+      { name: 'Monitoring', sources: ['stability'], setUp: true, sentences: monitoringSentences },
     ],
   },
   // Public since the MVP: code and CI are measured; the release links the page, not a version.
@@ -175,11 +172,11 @@ export const deliveryPlans: Record<string, DeliveryPlan> = {
         setUp: true,
         sentences: checkSentences,
       },
-      // DRAFT
       {
         name: 'Release',
         state: 'verified',
-        sentence: 'Releases sind öffentlich auf GitHub veröffentlicht.',
+        sentence:
+          'Releases stehen öffentlich auf GitHub, seit v1.0.0 mit signierter Build Provenance.',
         links: [
           {
             label: 'Releases ansehen',
@@ -192,7 +189,7 @@ export const deliveryPlans: Record<string, DeliveryPlan> = {
   // The site itself: no own data, so a restore test does not exist instead of being "not planned".
   portfolio: {
     statusKey: 'portfolio',
-    runningLabel: 'Läuft in Produktion',
+    runningLabel: 'Live in Production',
     steps: [
       {
         name: 'Code',

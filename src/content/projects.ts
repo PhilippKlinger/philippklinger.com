@@ -1,5 +1,3 @@
-// DRAFT: project texts and links until Philipp delivers the final versions.
-
 export interface ProjectLink {
   label: string;
   url: string;
@@ -19,17 +17,15 @@ export interface Project {
   /** Meta description of the project page, 50 to 160 characters. */
   description: string;
   stack: string[];
-  /** Short terms on the card. */
+  /** Short terms on the card, which shows exactly four. */
   chips: string[];
   links: ProjectLink[];
   preview?: ProjectPreview;
 }
 
-// DRAFT: labels of the project page, wording to be approved.
 export const projectPageTexts = {
   back: 'Zurück zur Projektliste',
-  // DRAFT: end of the page, wording to be approved.
-  askTitle: 'Fragen zu',
+  askTitle: 'Fragen zu diesem Projekt?',
   askButton: 'Schreib mir',
   listLink: 'Zur Projektliste',
   nextLabel: 'Nächstes Projekt',
@@ -41,31 +37,27 @@ export const projects: Project[] = [
     slug: 'videoflix',
     title: 'Videoflix',
     summary:
-      'Fullstack-Streaming-Plattform mit Angular, Django REST Framework und PostgreSQL; asynchrone Videoverarbeitung mit Redis/RQ, JWT-Auth und rollenbasierte Zugriffe.',
-    // DRAFT: meta description, shortened from the summary.
+      'Full-Stack-Streaming-Plattform mit Angular, Django REST Framework und PostgreSQL. Ein Background Worker (Redis/RQ) wandelt hochgeladene Videos in HLS um, Zugriffe sind über JWT-Auth und Rollen geregelt.',
     description:
-      'Videoflix: Fullstack-Streaming-Plattform mit Angular, Django REST Framework und PostgreSQL, asynchrone Videoverarbeitung, JWT-Auth und Rollen.',
+      'Full-Stack-Streaming-Plattform mit Angular, Django REST Framework und PostgreSQL: HLS-Konvertierung per Background Worker, CI/CD und Monitoring.',
     stack: ['Angular', 'Django', 'PostgreSQL', 'Redis', 'Docker', 'GitHub Actions'],
-    chips: ['CI/CD', 'Docker', 'Security-Checks', 'SBOM', 'Monitoring'],
-    // DRAFT: link labels.
+    chips: ['CI/CD', 'Security-Checks', 'SBOM', 'Monitoring'],
     links: [
       { label: 'Live ansehen', url: 'https://videoflix.philipp-klinger.com' },
-      { label: 'Code auf GitHub', url: 'https://github.com/PhilippKlinger/videoflix-backend' },
+      { label: 'Frontend auf GitHub', url: 'https://github.com/PhilippKlinger/videoflix-frontend' },
+      { label: 'Backend auf GitHub', url: 'https://github.com/PhilippKlinger/videoflix-backend' },
     ],
     preview: { src: 'images/projects/videoflix-v2.webp', width: 704, height: 378 },
   },
   {
     slug: 'neuro-check-in',
     title: 'Neuro Check-in',
-    // Wording of the final CV.
     summary:
-      'Eigene Android-App zur Selbstreflexion im Google Play Store mit React Native und TypeScript; Offline-Datenspeicherung mit SQLite, PDF-Export sowie automatisierte Unit- und E2E-Tests.',
-    // DRAFT: meta description, shortened from the summary.
+      'Eigene Android-App zur Selbstreflexion im Google Play Store, entwickelt mit React Native und TypeScript. Check-ins liegen offline in SQLite auf dem Gerät und lassen sich als PDF exportieren. Unit- und E2E-Tests (Maestro) decken die wichtigsten Abläufe ab.',
     description:
-      'Neuro Check-in: eigene Android-App zur Selbstreflexion im Google Play Store mit React Native und TypeScript, SQLite, PDF-Export und automatisierten Tests.',
+      'Eigene Android-App zur Selbstreflexion im Google Play Store: React Native und TypeScript, Check-ins offline in SQLite, Unit-Tests und E2E-Tests mit Maestro.',
     stack: ['React Native', 'Expo', 'TypeScript', 'SQLite', 'Sentry'],
-    chips: ['React Native', 'TypeScript', 'SQLite', 'E2E-Tests'],
-    // DRAFT: link labels.
+    chips: ['Expo', 'GitHub Actions', 'SBOM', 'Sentry'],
     links: [
       {
         label: 'Im Play Store ansehen',
@@ -78,40 +70,46 @@ export const projects: Project[] = [
   {
     slug: 'vps-plattform',
     title: 'VPS-Plattform',
-    // DRAFT: card text after the proposal of the handover, without claims the repositories lack.
     summary:
-      'Gemeinsame Infrastruktur für die Projekte auf einem VPS, als Code beschrieben: Edge-Proxy mit TLS und Sicherheits-Headern, Monitoring mit öffentlicher Statusseite und eine CI, die bei jeder Änderung die echte Konfiguration startet und auf Sicherheitszusagen prüft.',
-    // DRAFT: meta description, shortened from the summary.
+      'Produktivbetrieb auf einem VPS mit Docker Compose, Caddy und Uptime Kuma, Konfiguration versioniert in Git. Fällt ein Dienst aus, öffnet ein Incident-Assistent ein GitHub-Issue und benennt per LLM (Amazon Bedrock) die wahrscheinlich auslösende Änderung. In den Evals lag er in 22 von 23 Fällen richtig.',
     description:
-      'VPS-Plattform als Code: Edge-Proxy mit Caddy, Monitoring mit Uptime Kuma und öffentlicher Statusseite, CI mit Smoke-Tests und Trivy-Scans.',
-    stack: ['Docker Compose', 'Caddy', 'Uptime Kuma', 'GitHub Actions', 'Trivy'],
-    chips: ['Docker Compose', 'Caddy', 'Uptime Kuma', 'GitHub Actions', 'Trivy'],
-    // DRAFT: link labels.
+      'Produktivbetrieb auf einem VPS: Caddy, Uptime Kuma und ein LLM-gestützter Incident-Assistent mit Amazon Bedrock, dazu Smoke-Tests und Trivy-Scans in der CI.',
+    stack: [
+      'Docker Compose',
+      'Caddy',
+      'Uptime Kuma',
+      'GitHub Actions',
+      'Trivy',
+      'FastAPI',
+      'Amazon Bedrock',
+    ],
+    chips: ['GitHub Actions', 'Smoke-Tests', 'Trivy', 'FastAPI'],
     links: [
       { label: 'Statusseite', url: 'https://status.philipp-klinger.com' },
+      {
+        label: 'Incident-Assistent auf GitHub',
+        url: 'https://github.com/PhilippKlinger/vps-incident-assistant',
+      },
       { label: 'Edge-Proxy auf GitHub', url: 'https://github.com/PhilippKlinger/vps-edge' },
       { label: 'Monitoring auf GitHub', url: 'https://github.com/PhilippKlinger/vps-monitoring' },
     ],
-    // No preview until Philipp confirms the screenshot of the status page (plan E7).
+    preview: { src: 'images/projects/vps-plattform.webp', width: 704, height: 380 },
   },
   {
     slug: 'buildorder',
     title: 'Buildorder',
-    // DRAFT: no version in the text, the release page and the measured CI stay current (kit2).
+    // No version in the text, the release page and the measured CI stay current (kit2).
     summary:
-      'Plugin für Claude Code, das um den Agenten herum die Engineering-Standards aufbaut: geführte Einrichtung eines Workspace mit Doc-Map in einem privaten Docs-Repo, Hooks als Leitplanken für Commits und Steuerdateien und eine CI-Pipeline mit Security-Checks für neue Projekte. Öffentlich auf GitHub veröffentlicht.',
-    // DRAFT: meta description, shortened from the summary.
+      'Open-Source-Plugin für Claude Code, geschrieben in JavaScript (Node.js). Ein geführtes Setup legt Projektregeln für den KI-Agenten an, Hooks prüfen seine Commits, und neue Projekte starten direkt mit einer CI-Pipeline samt Tests und Security-Checks.',
     description:
-      'Buildorder: Plugin für Claude Code, das Workspace, Doc-Map, Hooks und eine CI-Pipeline mit Security-Checks einrichtet. Öffentlich auf GitHub.',
+      'Open-Source-Plugin für Claude Code: Projektregeln für den KI-Agenten, Hooks gegen Secrets in Commits und eine CI-Pipeline für neue Projekte.',
     stack: ['Node.js', 'Claude Code', 'GitHub Actions'],
-    chips: ['Node.js', 'Claude Code', 'GitHub Actions'],
-    // DRAFT: link labels.
+    chips: ['Agentic Coding', 'GitHub Actions', 'CodeQL', 'Signed Releases'],
     links: [
       { label: 'Code auf GitHub', url: 'https://github.com/PhilippKlinger/buildorder' },
       { label: 'Releases', url: 'https://github.com/PhilippKlinger/buildorder/releases' },
     ],
-    // DRAFT: placeholder image until a real terminal capture exists (kit5)
-    preview: { src: 'images/projects/buildorder.webp', width: 640, height: 336 },
+    preview: { src: 'images/projects/buildorder-v2.webp', width: 704, height: 380 },
   },
 ];
 
@@ -119,15 +117,16 @@ export const projects: Project[] = [
  * The site itself, with its own software delivery (Grill 2026-11-04, option A). Not a card of
  * the list: that stays the four projects of the CV. The footer links here.
  */
-// DRAFT: texts of this page, wording to be approved.
 export const portfolioProject: Project = {
   slug: 'portfolio',
   title: 'Diese Website',
   summary:
-    'Vorgerenderte Angular-Seite, ausgeliefert als statische Dateien: Jede Änderung läuft per Pull Request durch Tests und Sicherheitsscans, jeder Merge geht automatisch auf die Vorschau, die Hauptdomain nur nach Freigabe. Die ausgelieferten Dateien sind signiert.',
+    'Statisch vorgerenderte Angular-Seite. Jeder Pull Request läuft durch Unit- und E2E-Tests, Lighthouse, CodeQL und gitleaks, jeder Merge geht automatisch auf die Preview. Production bekommt nach manueller Freigabe exakt denselben Build mit signierter Build Provenance.',
   description:
-    'Wie philipp-klinger.com gebaut ist: Angular-Prerendering, CI/CD mit Tests und Security-Scans, signierte Dateien und öffentlich nachprüfbare Software Delivery.',
+    'Wie philipp-klinger.com gebaut ist: Angular-Prerendering, CI/CD mit Tests und Security-Checks, signierte Build Provenance und nachprüfbare Software Delivery.',
   stack: ['Angular', 'TypeScript', 'SCSS', 'Playwright', 'GitHub Actions'],
   chips: [],
-  links: [{ label: 'GitHub', url: 'https://github.com/PhilippKlinger/philippklinger.com' }],
+  links: [
+    { label: 'Code auf GitHub', url: 'https://github.com/PhilippKlinger/philippklinger.com' },
+  ],
 };

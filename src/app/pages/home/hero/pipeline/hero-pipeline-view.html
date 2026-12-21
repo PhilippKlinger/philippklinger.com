@@ -16,13 +16,13 @@
       }
     </p>
     @if (moving()) {
-      <!-- DRAFT: label of the control, it also stops the haze. A toggle keeps its name (WAI-ARIA APG). -->
+      <!-- The control also stops the haze. A toggle keeps its name (WAI-ARIA APG). -->
       <button
         class="pause"
         type="button"
         [attr.aria-pressed]="paused()"
         i18n-aria-label
-        aria-label="Bewegung anhalten"
+        aria-label="Animation pausieren"
         (click)="togglePause()"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">

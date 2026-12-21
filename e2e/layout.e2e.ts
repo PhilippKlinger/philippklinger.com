@@ -24,7 +24,7 @@ for (const path of pages) {
     test('[Spec 3.4 · WCAG 3.2.6] Footer mit Rolle, Ort, © und festen Links', async ({ page }) => {
       await page.goto(path);
       const footer = page.locator('footer');
-      await expect(footer).toContainText('Software Engineer · Fullstack & DevSecOps');
+      await expect(footer).toContainText('Software Engineer · Full-Stack & DevSecOps');
       await expect(footer).toContainText(`© Philipp Klinger ${new Date().getFullYear()}`);
       for (const name of ['GitHub', 'LinkedIn', 'E-Mail', 'Docs', 'Impressum', 'Datenschutz']) {
         await expect(footer.getByRole('link', { name, exact: true })).toBeVisible();
