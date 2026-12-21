@@ -102,7 +102,7 @@ export const projectPageContent: Partial<Record<string, ProjectPageContent>> = {
     failure: {
       title: 'Das Starter-Image fiel bei Trivy durch',
       found:
-        'Im Praxistest des ersten Release meldete Trivy sieben HIGH-Findings im Django-Starter-Image: zwei im Debian-Basis-Image, fünf in den Abhängigkeiten, die pip mitbringt. Jedes neue Projekt wäre mit roter CI gestartet.',
+        'Im Praxistest des ersten Release meldete Trivy sieben HIGH-Findings im Django-Starter-Image: zwei im Debian-Basis-Image, fünf in den Abhängigkeiten, die pip mitbringt. Jedes neue Django-Projekt mit Container-Image wäre mit roter CI gestartet.',
       changed:
         'Die Runtime-Stage zieht Debian-Security-Updates und enthält kein pip mehr, das verkleinert auch die Angriffsfläche. Die eigene CI baut und scannt das Starter-Image jetzt selbst, damit ein alterndes Basis-Image dort auffällt und nicht erst beim Nutzer.',
     },
