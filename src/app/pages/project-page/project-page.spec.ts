@@ -190,7 +190,7 @@ describe('ProjectPage', () => {
   it('asks for questions with a mailto link and the project as subject', async () => {
     const project = bySlug('neuro-check-in');
     const page = await renderPage(project);
-    expect(page.querySelector('.ask p')?.textContent?.trim()).toBe(`Fragen zu ${project.title}?`);
+    expect(page.querySelector('.ask p')?.textContent?.trim()).toBe('Fragen zu diesem Projekt?');
     const mail = page.querySelector('.ask a');
     expect(mail?.getAttribute('href')).toBe(
       `mailto:${profile.email}?subject=${encodeURIComponent(project.title)}`,
@@ -231,6 +231,8 @@ describe('ProjectPage', () => {
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
     expect(page.querySelector('a.next')?.getAttribute('href')).toBe('/projekte/vps-plattform/');
-    expect(page.querySelector('.ask p')?.textContent).toContain('Neuro Check-in');
+    expect(page.querySelector('.ask a')?.getAttribute('href')).toContain(
+      'subject=Neuro%20Check-in',
+    );
   });
 });

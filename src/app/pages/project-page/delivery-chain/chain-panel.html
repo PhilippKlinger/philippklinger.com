@@ -1,5 +1,5 @@
 @if (!enhanced()) {
-  <!-- DRAFT: without tabs the heading says which station the field belongs to. -->
+  <!-- Without tabs the heading says which station the field belongs to. -->
   <h3 class="name">{{ station().name }}</h3>
 }
 <p class="what">{{ station().sentence }}</p>
@@ -19,7 +19,6 @@
           @for (cell of row; track $index; let column = $index) {
             <td [attr.data-label]="labelOf(table, column)">
               @if (cell.ok !== undefined) {
-                <!-- DRAFT: spoken label of the sign -->
                 <span
                   class="mark"
                   [class.fail]="!cell.ok"
@@ -51,7 +50,6 @@
 
 @if (station().verify; as verify) {
   <details class="verify">
-    <!-- DRAFT -->
     <summary>{{ texts.verify }}&nbsp;<span aria-hidden="true">›</span></summary>
     <pre>{{ verify }}</pre>
   </details>

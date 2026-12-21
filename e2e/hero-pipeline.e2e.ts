@@ -219,12 +219,12 @@ test.describe('Schleife', () => {
 
   test('[H3 · WCAG 2.2.2] Pause hält an, zeigt alle Werte und setzt fort', async ({ page }) => {
     await openWith(page);
-    await expect(pause(page)).toHaveAccessibleName('Bewegung anhalten');
+    await expect(pause(page)).toHaveAccessibleName('Animation pausieren');
     await expect(pause(page)).toHaveAttribute('aria-pressed', 'false');
     await pause(page).click();
     await expect(pause(page)).toHaveAttribute('aria-pressed', 'true');
     // A toggle keeps its name, only the pressed state changes (WAI-ARIA APG).
-    await expect(pause(page)).toHaveAccessibleName('Bewegung anhalten');
+    await expect(pause(page)).toHaveAccessibleName('Animation pausieren');
     const held = await expectHeld(page);
 
     // Pointer and focus stay on the control, as after any click: the run must continue anyway.

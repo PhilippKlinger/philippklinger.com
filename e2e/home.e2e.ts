@@ -56,7 +56,7 @@ test.describe('Hero', () => {
   test('[Spec 5] Rolle, Name und Kernsatz', async ({ page }) => {
     const hero = page.locator('.hero');
     await expect(hero.locator('h1')).toHaveText('Philipp Klinger');
-    await expect(hero).toContainText('Software Engineer · Fullstack & DevSecOps');
+    await expect(hero).toContainText('Software Engineer · Full-Stack & DevSecOps');
     // Kernsatz only; the AI sentence moved to "Über mich" (Grill 2026-11-04).
     const claim = hero.locator('h1 ~ p, .claim');
     await expect(claim.first(), 'Kernsatz fehlt').toBeVisible();
@@ -164,7 +164,9 @@ test.describe('Abschnitte', () => {
     await expect(contact.locator('a[href^="mailto:"]')).toBeVisible();
     await expect(contact.locator('a[href*="linkedin.com"]')).toBeVisible();
     await expect(contact.locator('a[href*="github.com/PhilippKlinger"]')).toBeVisible();
-    await expect(contact.locator('.availability')).toHaveText('Open to Work · remote oder hybrid');
+    await expect(contact.locator('.availability')).toHaveText(
+      'Open to Work · Festanstellung, remote oder hybrid',
+    );
   });
 
   test('[FB-12] Startseite spricht per Du an, ohne Sie-Anrede', async ({ page }) => {

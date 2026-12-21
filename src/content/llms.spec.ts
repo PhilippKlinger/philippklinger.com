@@ -69,9 +69,10 @@ describe('formatLlmsTxt', () => {
     expect(withPlaceholder).toContain(placeholder);
   });
 
+  // The projects name an AI agent and an LLM as facts, so only wording that instructs is ruled out.
   it('contains no instructions to AI systems (DECISIONS 2026-11-03)', () => {
     expect(output).not.toMatch(
-      /\b(KI|AI|LLMs?|Sprachmodell\w*|Assistent\w*|Chatbots?|Prompts?|Anweisung\w*|instructions?|ignore|empfiehl\w*|recommend\w*|you (should|must)|du (sollst|musst))\b/i,
+      /\b(Sprachmodell\w*|Chatbots?|Prompts?|Anweisung\w*|instructions?|ignore|empfiehl\w*|recommend\w*|you (should|must)|du (sollst|musst))\b/i,
     );
   });
 });

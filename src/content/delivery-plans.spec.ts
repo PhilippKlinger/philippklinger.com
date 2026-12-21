@@ -22,8 +22,8 @@ const fixedSteps = Object.values(deliveryPlans)
 const WHOLE_SOURCES: StepSource[] = ['image', 'stability', 'restore'];
 
 const RUN_WITHOUT_LIVE =
-  'Der letzte Deploy-Lauf war erfolgreich, der laufende Stand ist nicht abrufbar.';
-const PART_OF_SERVICES = 'Ein Teil der Dienste läuft nachweislich auf dem geprüften Stand.';
+  'Der letzte Deploy-Lauf war erfolgreich, der Live-Commit ist nicht abrufbar.';
+const PART_OF_SERVICES = 'Nur für einen Teil der Dienste ist der Live-Commit nachgewiesen.';
 
 const deployRun = (change: Partial<WorkflowSignal> = {}): WorkflowSignal => ({
   repo: 'PhilippKlinger/videoflix-deploy',
@@ -84,7 +84,7 @@ describe('deliveryPlans', () => {
       [
         ['Code', 'CI'],
         ['CI & Security-Checks', 'Betrieb'],
-        ['Betrieb', undefined],
+        ['Monitoring', undefined],
       ],
     ],
     [
@@ -145,6 +145,13 @@ describe('deliveryPlans', () => {
     expect(measuredSteps.filter((step) => !step.setUp).map((step) => step.name)).toEqual([]);
   });
 
+  it('shows no "Hier steht künftig" while every source is silent', () => {
+    for (const plan of Object.values(deliveryPlans)) {
+      const { steps } = buildDeliveryView(plan, null);
+      expect(steps.map((item) => item.sentence).join(' ')).not.toMatch(/künftig/);
+    }
+  });
+
   it('shows the operation of the VPS platform as unavailable while the data is silent', () => {
     const { steps } = buildDeliveryView(deliveryPlans['vps-plattform'], null);
     expect(steps.map((item) => item.state)).toEqual(['unavailable', 'unavailable', 'unavailable']);
@@ -186,14 +193,13 @@ describe('deliveryPlans', () => {
     }
   });
 
-  it('says what the CI of the VPS platform really does: start and scan, no tests', () => {
+  it('says what the CI of the VPS platform really does: smoke tests and scans', () => {
     const ci = deliveryPlans['vps-plattform'].steps.find(
       (item) => item.name === 'CI & Security-Checks',
     ) as MeasuredStep;
     expect(ci.sentences.verified).toBe(
-      'Jede Änderung startet die echte Konfiguration und wird auf Schwachstellen geprüft.',
+      'Smoke-Tests gegen die gestarteten Stacks, Trivy-Scans und Security-Checks auf main sind grün.',
     );
-    expect(JSON.stringify(deliveryPlans['vps-plattform'])).not.toMatch(/getestet/);
     expect(ci.sentences.partial).toBeTruthy();
     expect(ci.sentences.deviation).toBeTruthy();
   });
@@ -207,9 +213,7 @@ describe('deliveryPlans', () => {
       (item) => item.name === 'Signed Build',
     ) as MeasuredStep;
     expect(build.sentences.partial).toBe('Ein Teil der Nachweise liegt vor.');
-    expect(build.sentences.unsigned).toBe(
-      'Die Bestandteile sind aufgelistet, die Signatur fehlt noch.',
-    );
+    expect(build.sentences.unsigned).toBe('Die SBOM liegt vor, die Signatur fehlt noch.');
   });
 
   it('has an own sentence for a red deploy run wherever one is read', () => {
@@ -265,9 +269,10 @@ describe('deliveryPlans', () => {
   });
 
   it('shows the running label of the spec', () => {
-    expect(deliveryPlans['videoflix'].runningLabel).toBe('Läuft in Produktion');
-    expect(deliveryPlans['portfolio'].runningLabel).toBe('Läuft in Produktion');
-    expect(deliveryPlans['vps-plattform'].runningLabel).toBe('Läuft in Produktion');
+    expect(deliveryPlans['videoflix'].runningLabel).toBe('Live in Production');
+    expect(deliveryPlans['portfolio'].runningLabel).toBe('Live in Production');
+    // Only the status page has a monitor, so the label claims no more than that.
+    expect(deliveryPlans['vps-plattform'].runningLabel).toBe('Statusseite erreichbar');
   });
 
   it('reads the measured projects from their status key, the others from the content', () => {
@@ -317,7 +322,7 @@ describe('deliveryPlans', () => {
     expect(view.signal).toEqual({
       state: 'verified',
       status: 'Website erreichbar',
-      when: '100 % (24 h)',
+      when: '100 % Uptime (24 h)',
     });
   });
 
@@ -335,7 +340,9 @@ describe('deliveryPlans', () => {
     const hidden = steps.filter((step) => step.state === 'private');
     expect(hidden).toHaveLength(1);
     for (const step of hidden) {
-      expect(step.sentence).toBe('Der Code ist privat, Läufe zeige ich im Gespräch.');
+      expect(step.sentence).toBe(
+        'Der Code ist privat. Die CI prüft Lint, Typen, Unit-Tests, Secrets und Abhängigkeiten, Einblick gebe ich gern im Gespräch.',
+      );
     }
   });
 
@@ -344,7 +351,7 @@ describe('deliveryPlans', () => {
     const plan = deliveryPlans['buildorder'];
     expect(plan.fixedSignal).toBeUndefined();
     const status = healthyStatus();
-    // "Belegt" needs the public link to the run, as the collector writes it (spec 5).
+    // "Verifiziert" needs the public link to the run, as the collector writes it (spec 5).
     const [run] = status.checks.signals.workflows;
     status.checks.links = [
       {
@@ -365,7 +372,9 @@ describe('deliveryPlans', () => {
       (step) => step.name === 'Release',
     ) as FixedStep;
     expect(release.state).toBe('verified');
-    expect(release.sentence).toBe('Releases sind öffentlich auf GitHub veröffentlicht.');
+    expect(release.sentence).toBe(
+      'Releases stehen öffentlich auf GitHub, seit v1.0.0 mit signierter Build Provenance.',
+    );
     expect(release.links).toEqual([
       {
         label: 'Releases ansehen',

@@ -153,7 +153,7 @@ function monitoringValue(status: ProjectStatus): { up: boolean | null; value: He
   if (monitorsUp < monitorsTotal) {
     return { up: false, value: [{ text: 'down', href: link, failed: true }] };
   }
-  // DRAFT: "up" stands where Kuma has no uptime yet.
+  // "up" stands where Kuma has no uptime yet.
   const text = uptime24h === null ? 'up' : `Uptime ${uptimePercent(uptime24h)} %`;
   return { up: true, value: [{ text, href: link }] };
 }
@@ -166,7 +166,7 @@ const station = (name: string, state: HeroStationState, value: HeroValuePart[]):
 
 const STILL_STATIONS: HeroStation[] = [
   station('Code', 'held', [{ text: 'Repository', href: repositoryUrl }]),
-  // DRAFT: "Workflows" links the runs while no result can be read.
+  // "Workflows" links the runs while no result can be read.
   station('Tests & Security', 'held', [{ text: 'Workflows', href: `${repositoryUrl}/actions` }]),
   station('Signed Build', 'held', [
     { text: 'Attestation', href: `${repositoryUrl}/attestations` },
@@ -219,7 +219,7 @@ function stoppedStation(item: ChainStation, index: number, stop: number): HeroSt
 function stopNote(stopped: ChainStation, sha: string | null): string {
   if (stopped.verdict !== 'failed') return NOT_AVAILABLE;
   if (sha) return `Gestoppt bei ${stopped.name}, Production bleibt auf ${shortSha(sha)}.`;
-  // DRAFT: the stop without a version that can be read online.
+  // The stop without a version that can be read online.
   return `Gestoppt bei ${stopped.name}.`;
 }
 

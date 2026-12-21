@@ -174,9 +174,9 @@ describe('buildChainView', () => {
 
     expect(values).toEqual([
       '121 merged PRs',
-      '4 von 4 passing',
-      '2 Images attestiert',
-      'live = geprüfter Stand',
+      '4 von 4 grün',
+      '2 Builds attestiert',
+      'live = grüner Commit',
       '2 von 2 up',
       'bestanden',
     ]);
@@ -186,7 +186,7 @@ describe('buildChainView', () => {
     const code = station(videoflixStatus(), 'Code');
 
     expect(code.state).toBe('verified');
-    expect(code.sentence).toBe('Jede Änderung ist versioniert und nachvollziehbar.');
+    expect(code.sentence).toBe('Der Code ist öffentlich, main ist per Ruleset geschützt.');
     expect(code.toNext).toBe('CI');
   });
 
@@ -221,7 +221,7 @@ describe('buildChainView', () => {
       { text: 'sha256:346d0a9…', url: `${packages}/videoflix-backend` },
       { text: '520 Pakete' },
       { text: '6,7 / 10', url: 'https://scorecard.dev/viewer/?uri=github.com/' + backend },
-      { text: 'Attestierung', url: `${github}/videoflix-backend/attestations` },
+      { text: 'Attestation', url: `${github}/videoflix-backend/attestations` },
     ]);
   });
 
@@ -297,7 +297,7 @@ describe('buildChainView', () => {
       'Deployment',
     );
 
-    expect(deployment.value).toBe('live ≠ geprüfter Stand');
+    expect(deployment.value).toBe('live ≠ grüner Commit');
     expect(deployment.state).not.toBe('verified');
     expect(deployment.table?.rows[0][3]).toEqual({ text: '0123456', sha: '0123456', ok: false });
   });
@@ -343,7 +343,7 @@ describe('buildChainView', () => {
 
   it('keeps the 30-day column when the uptime is known', () => {
     const monitoring = station(videoflixStatus(), 'Monitoring');
-    expect(monitoring.table?.head).toContain('30 Tage');
+    expect(monitoring.table?.head).toContain('Uptime (30 Tage)');
   });
 
   it('leaves out the "gebaut aus" column when no image has a source commit', () => {
@@ -419,7 +419,7 @@ describe('buildChainView', () => {
   });
 
   // SBOM and scorecard prove a part, the attestation is out of reach: no count to show.
-  it('[D2] names a half-proven station "teilweise" when no value can be derived', () => {
+  it('[D2] names a half-proven station "teilweise verifiziert" when no value can be derived', () => {
     const build = station(
       videoflixStatus((status) => {
         status.supplyChain.signals.repos.forEach((repo) => {
@@ -430,7 +430,7 @@ describe('buildChainView', () => {
     );
 
     expect(build.state).toBe('partial');
-    expect(build.value).toBe('teilweise');
+    expect(build.value).toBe('teilweise verifiziert');
   });
 
   it('drops rows whose source is missing instead of inventing values', () => {
@@ -443,7 +443,7 @@ describe('buildChainView', () => {
     );
 
     expect(build.table?.rows.map((row) => row[0].text)).toEqual(['Backend']);
-    expect(build.value).toBe('1 Image attestiert');
+    expect(build.value).toBe('1 Build attestiert');
   });
 
   it('takes every link from status.json', () => {

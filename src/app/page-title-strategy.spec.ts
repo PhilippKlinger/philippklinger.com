@@ -52,7 +52,7 @@ describe('PageTitleStrategy', () => {
     await TestBed.inject(Router).navigateByUrl('/a');
     const meta = TestBed.inject(Meta);
     expect(meta.getTag('property="og:image"')?.content).toBe(
-      'https://philipp-klinger.com/images/og.png',
+      'https://philipp-klinger.com/images/og-v2.png',
     );
     expect(meta.getTag('property="og:image:width"')?.content).toBe('1200');
     expect(meta.getTag('property="og:image:height"')?.content).toBe('630');

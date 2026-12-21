@@ -79,15 +79,14 @@ interface Source {
   table: (status: ProjectStatus, context: Context) => ChainTable | null;
 }
 
-// DRAFT: all values, cell texts and column heads below, wording to be approved.
 const NO_DATA = 'nicht abrufbar';
 const VALUE_WITHOUT_DATA: Partial<Record<StepState, string>> = {
   notSetUp: 'noch nicht eingerichtet',
   unavailable: NO_DATA,
   private: 'Code privat',
 };
-// DRAFT. A half-filled node next to "nicht abrufbar" would contradict itself.
-const PARTIAL_WITHOUT_VALUE = 'teilweise';
+// A half-filled node next to "nicht abrufbar" would contradict itself.
+const PARTIAL_WITHOUT_VALUE = 'teilweise verifiziert';
 const RESTORE_RESULT = { passed: 'bestanden', failed: 'fehlgeschlagen' } as const;
 const EMPTY: ChainCell = { text: '—' };
 const IMAGE_NAME = /^[a-z0-9][a-z0-9._-]*$/;
@@ -162,7 +161,7 @@ function tableOfCode(status: ProjectStatus, { plan }: Context): ChainTable | nul
 function valueOfChecks(status: ProjectStatus): string | null {
   const proofs = runsOf(status, 'check').map(runProof).filter(present);
   if (proofs.length === 0) return null;
-  return `${proofs.filter((proof) => proof).length} von ${proofs.length} passing`;
+  return `${proofs.filter((proof) => proof).length} von ${proofs.length} grün`;
 }
 
 function runLink(links: StatusLink[], run: WorkflowSignal): StatusLink | undefined {
@@ -211,7 +210,7 @@ function valueOfSupplyChain(status: ProjectStatus): string | null {
   const known = counts.filter(present);
   if (known.length === 0) return null;
   const attested = known.filter((count) => count > 0).length;
-  return attested === 1 ? '1 Image attestiert' : `${attested} Images attestiert`;
+  return attested === 1 ? '1 Build attestiert' : `${attested} Builds attestiert`;
 }
 
 function shortDigest(digest: string): string {
@@ -234,7 +233,7 @@ function imageRow(status: ProjectStatus, plan: DeliveryPlan, built: RepoSupplyCh
     { text: shortDigest(attestation?.subjectDigest ?? ''), url: linkOf(links, 'image', repo)?.url },
     textCell(sbom.packageCount === null ? null : `${sbom.packageCount} Pakete`),
     scoreCell(links, built),
-    linkCell(linkOf(links, 'attestations', repo), 'Attestierung'),
+    linkCell(linkOf(links, 'attestations', repo), 'Attestation'),
   ];
 }
 
@@ -270,9 +269,9 @@ function verifyOf(status: ProjectStatus): string | null {
 
 function valueOfLive(status: ProjectStatus): string | null {
   const results = status.live.signals.components.map((part) => part.matchesLatestGreen);
-  if (results.includes(false)) return 'live ≠ geprüfter Stand';
+  if (results.includes(false)) return 'live ≠ grüner Commit';
   const matches = results.length > 0 && results.every((result) => result === true);
-  return matches ? 'live = geprüfter Stand' : null;
+  return matches ? 'live = grüner Commit' : null;
 }
 
 function greenCell(part: LiveComponentSignal): ChainCell {
@@ -328,7 +327,7 @@ function tableOfStability(status: ProjectStatus): ChainTable | null {
     textCell(formatTime(dayTimeFormat, signals.lastHeartbeatAt)),
     linkCell(linkOf(links, 'status-page'), 'Statusseite'),
   ];
-  return tableOf(['Monitore', '24 h', '30 Tage', 'letzter Heartbeat', ''], [row]);
+  return tableOf(['Monitore', '24 h', 'Uptime (30 Tage)', 'letzter Heartbeat', ''], [row]);
 }
 
 function valueOfRestore({ restore }: ProjectStatus): string | null {

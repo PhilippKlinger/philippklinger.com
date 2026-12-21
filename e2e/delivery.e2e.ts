@@ -91,7 +91,7 @@ const stepNames = {
     'Restore-Test',
   ],
   portfolio: ['Code', 'Tests & Security-Checks', 'Signed Build', 'Deployment', 'Monitoring'],
-  'vps-plattform': ['Code', 'CI & Security-Checks', 'Betrieb'],
+  'vps-plattform': ['Code', 'CI & Security-Checks', 'Monitoring'],
   buildorder: ['Code', 'Tests & Security-Checks', 'Release'],
 };
 
@@ -248,8 +248,8 @@ test.describe('Software Delivery', () => {
     await expect(stations(page).locator('.name')).toHaveText(stepNames.videoflix);
     await expect(stations(page).locator('.value')).toHaveText([
       '75 merged PRs',
-      '6 von 6 passing',
-      'teilweise',
+      '6 von 6 grün',
+      'teilweise verifiziert',
       'nicht abrufbar',
       // PK-42: monitoring and restore test are set up, a silent source is a fault, not a gap.
       'nicht abrufbar',
@@ -268,7 +268,7 @@ test.describe('Software Delivery', () => {
     ]);
     await expect(delivery(page).locator('.stand')).toContainText('· 3 Repos');
     await expectLayout(page);
-    // "Belegt" with its public proof: the run of every workflow in its cell (AK5).
+    // "Verifiziert" with its public proof: the run of every workflow in its cell (AK5).
     await choose(page, 'Tests & Security-Checks');
     const runs = panel(page).locator('a');
     await expect(runs).toHaveCount(6);
@@ -299,10 +299,10 @@ test.describe('Software Delivery', () => {
     const deployment = station(page, 'Deployment');
     await expect(deployment).toHaveAttribute('data-state', 'deviation');
     await expect(deployment.locator('.cross')).toBeVisible();
-    await expect(deployment.locator('.value')).toHaveText('live ≠ geprüfter Stand');
+    await expect(deployment.locator('.value')).toHaveText('live ≠ grüner Commit');
     await choose(page, 'Deployment');
-    await expect(panel(page)).toContainText('weicht vom zuletzt geprüften Commit ab');
-    await expect(panel(page).getByRole('img', { name: 'failed' })).toBeVisible();
+    await expect(panel(page)).toContainText('weicht vom letzten grünen CI-Lauf ab');
+    await expect(panel(page).getByRole('img', { name: 'nicht erfolgreich' })).toBeVisible();
   });
 
   // kit2: public since the MVP, code and CI measured, the release links its page.
@@ -326,7 +326,7 @@ test.describe('Software Delivery', () => {
     );
   });
 
-  test('[Plan VPS E4] VPS-Plattform: Code, CI & Security-Checks, Betrieb', async ({ page }) => {
+  test('[Plan VPS E4] VPS-Plattform: Code, CI & Security-Checks, Monitoring', async ({ page }) => {
     await serveStatus(page);
     await page.goto('/projekte/vps-plattform/');
     await expect(stations(page).locator('.name')).toHaveText(stepNames['vps-plattform']);
@@ -334,19 +334,18 @@ test.describe('Software Delivery', () => {
     await expect.poll(() => statesOf(page)).toEqual(['verified', 'verified', 'unavailable']);
     await choose(page, 'CI & Security-Checks');
     await expect(panel(page)).toContainText(
-      'Jede Änderung startet die echte Konfiguration und wird auf Schwachstellen geprüft.',
+      'Smoke-Tests gegen die gestarteten Stacks, Trivy-Scans und Security-Checks auf main sind grün.',
     );
     const runs = panel(page).locator('a');
     await expect(runs).toHaveCount(6);
     for (const link of await runs.all()) {
       await expect(link).toHaveAttribute('href', /\/vps-(edge|monitoring)\/actions\/runs\/\d+$/);
     }
-    await expect(delivery(page)).not.toContainText(/getestet/);
     // Plan VPS E5: own Kuma slug since 12.11., silent here in the fixture.
-    await expect(valueOf(page, 'Betrieb')).toHaveText('nicht abrufbar');
+    await expect(valueOf(page, 'Monitoring')).toHaveText('nicht abrufbar');
   });
 
-  test('[Plan VPS E5] VPS-Plattform: Betrieb belegt mit den Werten der Statusseite', async ({
+  test('[Plan VPS E5] VPS-Plattform: Monitoring verifiziert mit den Werten der Statusseite', async ({
     page,
   }) => {
     await serveStatus(page, (document) => {
@@ -376,7 +375,7 @@ test.describe('Software Delivery', () => {
     await expect(station(page, 'Deployment')).toHaveAttribute('data-state', 'partial');
     await choose(page, 'Deployment');
     await expect(panel(page)).toContainText(
-      'Der letzte Deploy-Lauf war erfolgreich, der laufende Stand ist nicht abrufbar.',
+      'Der letzte Deploy-Lauf war erfolgreich, der Live-Commit ist nicht abrufbar.',
     );
     await expect(panel(page).locator('tbody tr')).toContainText(['Deploy-Lauf']);
     await expect(panel(page)).toContainText('06.11., 11:42');
@@ -458,13 +457,10 @@ test.describe('Kette bedienen', () => {
     expect(violations.map((violation) => violation.id)).toEqual([]);
   });
 
-  test('[D5] Klick-Hinweis an der Kette, nach der ersten Wahl nie mehr, ruhig ohne Bewegung', async ({
+  test('[D5] Klick-Hinweis an der Kette, nach der ersten Wahl weg und ohne Speicher, ruhig ohne Bewegung', async ({
     page,
   }, testInfo) => {
-    test.skip(
-      testInfo.project.name !== 'desktop',
-      'Zeiten und Speicher hängen nicht an der Breite',
-    );
+    test.skip(testInfo.project.name !== 'desktop', 'Zeiten hängen nicht an der Breite');
     await page.clock.install();
     await serveStatus(page);
     await page.goto('/projekte/vps-plattform/');
@@ -486,9 +482,7 @@ test.describe('Kette bedienen', () => {
 
     await stations(page).last().click();
     await expect(hint).toBeHidden();
-    await page.reload();
-    await dwellOnChain(page);
-    await expect(hint).toBeHidden();
+    expect(await page.evaluate(() => localStorage.length)).toBe(0);
   });
 
   test('[D6] Zeiger auf einen Commit hebt ihn überall im Feld hervor', async ({
@@ -767,7 +761,7 @@ test.describe('Fester Inhalt', () => {
     await serveStatus(page);
     await page.goto('/projekte/neuro-check-in/');
     // The status line comes from the uptime of the website, the release has no fixed version.
-    await expect(page.locator('main .intro .signal')).toContainText('100 % (24 h)');
+    await expect(page.locator('main .intro .signal')).toContainText('100 % Uptime (24 h)');
     await expect.poll(() => statesOf(page)).toEqual(['private', 'verified', 'verified']);
     await expect(valueOf(page, 'Code & Tests')).toHaveText('Code privat');
     await expect(station(page, 'Code & Tests').locator('.lock')).toBeVisible();

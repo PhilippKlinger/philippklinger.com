@@ -126,8 +126,8 @@ describe('buildDeliveryView', () => {
   describe('states (spec 6.3)', () => {
     it.each<[string, StepSource, Change, boolean, string]>([
       ['alle Einträge bewiesen', 'supplyChain', () => undefined, true, 'verified'],
-      ['Attestierung fehlt, SBOM und Scorecard da', 'supplyChain', noAttestation, true, 'partial'],
-      ['Prüfung rot', 'checks', redCheck, true, 'deviation'],
+      ['Attestation fehlt, SBOM und Scorecard da', 'supplyChain', noAttestation, true, 'partial'],
+      ['CI rot', 'checks', redCheck, true, 'deviation'],
       ['Dienst unten', 'stability', monitorDown, true, 'deviation'],
       ['Live weicht ab', 'live', liveAhead, true, 'deviation'],
       ['Restore fehlgeschlagen', 'restore', restoreFailed, true, 'deviation'],
@@ -211,7 +211,7 @@ describe('buildDeliveryView', () => {
       });
       const view = stepView(monitoring, status);
       expect(view.state).toBe('unavailable');
-      expect(view.sentence).toBe('Dieser Beleg ist gerade nicht abrufbar.');
+      expect(view.sentence).toBe('Dieser Nachweis ist gerade nicht abrufbar.');
     });
 
     it('leaves repositories without attestation in an older file out of the supply chain', () => {
@@ -278,7 +278,7 @@ describe('buildDeliveryView', () => {
 
     it('has one sentence for unavailable everywhere', () => {
       expect(stepView(step(['code']), provenStatus(noCode)).sentence).toBe(
-        'Dieser Beleg ist gerade nicht abrufbar.',
+        'Dieser Nachweis ist gerade nicht abrufbar.',
       );
     });
   });
@@ -415,7 +415,7 @@ describe('buildDeliveryView', () => {
     });
   });
 
-  // Which links back up "Belegt" (spec 5, 6.5): only those of the kind the step proves.
+  // Which links back up "Verifiziert" (spec 5, 6.5): only those of the kind the step proves.
   describe('public link per source', () => {
     const stateOf = (sources: StepSource[], change: Change) =>
       stepView(step(sources), provenStatus(change)).state;
@@ -544,7 +544,7 @@ describe('buildDeliveryView', () => {
   describe('signal (spec 4.3)', () => {
     const measuredPlan: DeliveryPlan = {
       statusKey: 'videoflix',
-      runningLabel: 'Läuft in Produktion',
+      runningLabel: 'Live in Production',
       steps: [
         step(['code']),
         step(['checks']),
@@ -559,13 +559,13 @@ describe('buildDeliveryView', () => {
     it('shows the running label only when live and stability are verified', () => {
       expect(signalOf()).toEqual({
         state: 'verified',
-        status: 'Läuft in Produktion',
-        when: '100 % (24 h)',
+        status: 'Live in Production',
+        when: '100 % Uptime (24 h)',
       });
       const notMonitored = signalOf((status) => {
         status.stability.reachable = false;
       });
-      expect(notMonitored.status).not.toBe('Läuft in Produktion');
+      expect(notMonitored.status).not.toBe('Live in Production');
     });
 
     it('falls back to the time of the data without a 24 h uptime', () => {
@@ -602,7 +602,7 @@ describe('buildDeliveryView', () => {
       expect(signalOf(monitorDown)).toEqual(expected);
     });
 
-    it('shows "Abweichung im Betrieb" before "Prüfung rot"', () => {
+    it('shows "Abweichung im Betrieb" before "CI rot"', () => {
       const signal = signalOf((status) => {
         liveAhead(status);
         redCheck(status);
@@ -610,7 +610,7 @@ describe('buildDeliveryView', () => {
       expect(signal.status).toBe('Abweichung im Betrieb');
     });
 
-    it('shows "Prüfung rot" with the date of the latest run when a check is red', () => {
+    it('shows "CI rot" with the date of the latest run when a check is red', () => {
       const signal = signalOf((status) => {
         status.stability.reachable = false;
         status.checks.signals.workflows = [
@@ -623,17 +623,17 @@ describe('buildDeliveryView', () => {
           }),
         ];
       });
-      expect(signal).toEqual({ state: 'deviation', status: 'Prüfung rot', when: 'zuletzt 05.11.' });
+      expect(signal).toEqual({ state: 'deviation', status: 'CI rot', when: 'zuletzt 05.11.' });
     });
 
-    it('shows "Teilweise belegt" with data but neither running nor green', () => {
+    it('shows "Teilweise verifiziert" with data but neither running nor green', () => {
       const signal = signalOf((status) => {
         status.stability.reachable = false;
         status.checks.signals.workflows[0].reachable = false;
       });
       expect(signal).toEqual({
         state: 'partial',
-        status: 'Teilweise belegt',
+        status: 'Teilweise verifiziert',
         when: 'Stand 06.11., 01:58',
       });
     });
@@ -1168,8 +1168,8 @@ describe('deliveryTexts', () => {
     expect(deliveryTexts.refreshFailed).toBe('Der aktuelle Stand ist gerade nicht abrufbar.');
     expect(deliveryTexts.stale).toBe('Dieser Stand ist älter als einen Tag.');
     expect(deliveryTexts.stateLabels).toEqual({
-      verified: 'Belegt',
-      partial: 'Teilweise',
+      verified: 'Verifiziert',
+      partial: 'Teilweise verifiziert',
       deviation: 'Abweichung',
       unavailable: 'Nicht abrufbar',
       notSetUp: 'Noch nicht eingerichtet',

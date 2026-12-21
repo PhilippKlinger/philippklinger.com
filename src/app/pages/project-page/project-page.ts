@@ -15,10 +15,10 @@ export const PROJECT_PAGE_CONTENT = new InjectionToken('content of the project p
   factory: () => projectPageContent,
 });
 
-// DRAFT: labels of the cards in "Wie es gebaut ist", wording to be approved (PK-23).
+// Labels of the cards in "Wie es gebaut ist".
 const blockTexts = {
   reason: 'Grund',
-  price: 'Preis',
+  price: 'Trade-off',
   found: 'Gefunden',
   changed: 'Geändert',
 };

@@ -9,15 +9,14 @@ export const docsUrl = 'https://philippklinger.github.io/my-dso-blog/';
 
 // Share image of every page (Open Graph), rendered from the design tokens.
 export const shareImage = {
-  src: 'images/og.png',
+  src: 'images/og-v2.png',
   width: 1200,
   height: 630,
-  alt: 'Philipp Klinger, Software Engineer für Fullstack und DevSecOps, philipp-klinger.com',
+  alt: 'Philipp Klinger, Software Engineer · Full-Stack & DevSecOps, philipp-klinger.com',
 };
 
-// DRAFT: texts of "Kontakt", wording to be approved.
 export const contact = {
   intro:
-    'Du suchst Verstärkung für Development, CI/CD oder Operations? Schreib mir, ich freue mich auf das Gespräch.',
-  availability: 'Open to Work · remote oder hybrid',
+    'Du suchst Verstärkung für dein Team in Development, DevOps oder DevSecOps? Schreib mir, ich freue mich auf das Gespräch.',
+  availability: 'Open to Work · Festanstellung, remote oder hybrid',
 };

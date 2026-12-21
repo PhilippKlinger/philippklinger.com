@@ -1,4 +1,4 @@
-// DRAFT: skills of the start page, wording to be approved.
+// Skills of the start page.
 // Titles in English like the final CV (Grill 2026-11-04), text in German.
 import type { ToolName } from './tool-icons';
 
@@ -12,7 +12,7 @@ export const focusAreas: FocusArea[] = [
   {
     title: 'Development',
     description:
-      'Fullstack-Webanwendungen mit klarer Architektur, automatisierten Tests und Accessibility.',
+      'Full-Stack-Webanwendungen vom Frontend über die REST API bis zur Datenbank und eine Android-App mit React Native, mit automatisierten Tests und Accessibility.',
     tools: [
       'Angular',
       'TypeScript',
@@ -25,13 +25,13 @@ export const focusAreas: FocusArea[] = [
   {
     title: 'CI/CD & Security',
     description:
-      'Jede Änderung über Pull Request, mit Quality Gates, automatisierten Tests und Security-Checks.',
+      'Pipelines, die Tests und Security-Checks vor jedem Merge erzwingen und nach dem Deployment Smoke-Tests ausführen.',
     tools: ['GitHub Actions', 'Docker / Compose', 'CodeQL', 'gitleaks', 'Trivy', 'Dependabot'],
   },
   {
     title: 'Operations',
     description:
-      'Linux-Server einrichten, per Monitoring überwachen und aus Backups wiederherstellen.',
+      'Betrieb eigener Anwendungen auf einem Linux-Server, mit Reverse Proxy, Monitoring, Backups und Restore-Test.',
     tools: ['Linux', 'NGINX', 'Caddy', 'Sentry', 'Uptime Kuma', 'Backups'],
   },
 ];
