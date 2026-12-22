@@ -21,7 +21,8 @@
     }
   }
 
-  // The open menu below is solid; a fading bar above it would let the content show in between.
+  // Bar and open menu are one solid surface, also over the hero.
+  &.menu-open,
   &.over-content.menu-open {
     background: var(--color-bg);
   }
@@ -96,6 +97,31 @@
   &::after {
     top: 0.625rem;
   }
+
+  &::before,
+  &::after {
+    transition:
+      top 0.2s ease,
+      rotate 0.2s ease;
+  }
+}
+
+// Open, the outer lines cross and the middle one goes: the button now closes.
+[aria-expanded='true'] .menu-icon {
+  background: transparent;
+
+  &::before,
+  &::after {
+    top: 0;
+  }
+
+  &::before {
+    rotate: 45deg;
+  }
+
+  &::after {
+    rotate: -45deg;
+  }
 }
 
 .nav {
@@ -105,7 +131,8 @@
   left: 0;
   right: 0;
   z-index: 5;
-  padding: var(--space-md) var(--page-gutter);
+  padding: var(--space-xs) var(--page-gutter) var(--space-md);
+  border-bottom: var(--border-width) solid var(--color-line);
   background: var(--color-bg);
 
   &.open {
@@ -115,7 +142,6 @@
   ul {
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -123,7 +149,7 @@
 
   a {
     display: block;
-    padding-block: var(--space-xs);
+    padding-block: var(--space-compact);
     font-family: var(--font-code);
     font-size: var(--text-base);
     color: var(--color-text);
@@ -144,11 +170,16 @@
     display: block;
     position: static;
     padding: 0;
+    border: 0;
     background: none;
 
     ul {
       flex-direction: row;
       gap: var(--space-md);
+    }
+
+    a {
+      padding-block: var(--space-xs);
     }
   }
 }

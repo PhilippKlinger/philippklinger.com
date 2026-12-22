@@ -122,13 +122,20 @@ test.describe('Header über dem Inhalt (S3)', () => {
     return pixelColours(await decodeRgba(page, await page.screenshot({ clip })));
   }
 
-  test('[S3] über dem Hero transparent, über dem Inhalt schmaler (76 statt 96 px), ohne Linie', async ({
-    page,
-  }) => {
-    expect(await look(page)).toEqual({ height: 96, background: 'rgba(0, 0, 0, 0)', line: 'none' });
+  test('[S3] über dem Hero transparent, über dem Inhalt schmaler, ohne Linie', async ({ page }) => {
+    const [high, slim] = isMobile(page) ? [72, 64] : [96, 76];
+    expect(await look(page)).toEqual({
+      height: high,
+      background: 'rgba(0, 0, 0, 0)',
+      line: 'none',
+    });
     await expect(header(page)).toHaveCSS('background-image', 'none');
     await scrollOverContent(page);
-    expect(await look(page)).toEqual({ height: 76, background: 'rgba(0, 0, 0, 0)', line: 'none' });
+    expect(await look(page)).toEqual({
+      height: slim,
+      background: 'rgba(0, 0, 0, 0)',
+      line: 'none',
+    });
   });
 
   test('[S3] Verlauf: oben fast deckend, zum unteren Rand durchsichtig, keine Kante', async ({
@@ -139,16 +146,17 @@ test.describe('Header über dem Inhalt (S3)', () => {
     await scrollOverContent(page);
     await page.addStyleTag({ content: whiteBehind });
     // A column through the bar and a little below it; grey, so one channel tells the brightness.
-    const column = await screenPixels(page, { x: 1, y: 0, width: 1, height: 84 });
+    const slim = isMobile(page) ? 64 : 76;
+    const column = await screenPixels(page, { x: 1, y: 0, width: 1, height: slim + 8 });
     const grey = column.map((colour) => Number(colour.match(/\d+/)![0]));
     // 92 % of #1c1c1c over white gives 46; the last row of the bar is almost white.
     expect(grey[0], 'oben fast die Seitenfarbe').toBeLessThan(56);
-    expect(grey[75], 'am unteren Rand fast durchsichtig').toBeGreaterThan(245);
+    expect(grey[slim - 1], 'am unteren Rand fast durchsichtig').toBeGreaterThan(245);
     // Brighter row by row, so no line and no edge; 2 steps leave room for the dithering.
     for (let y = 1; y < grey.length; y++) {
       expect(grey[y], `Zeile ${y} dunkler als die darüber`).toBeGreaterThanOrEqual(grey[y - 1] - 2);
     }
-    expect(Math.min(...grey.slice(76)), 'unter dem Balken weiß').toBeGreaterThan(250);
+    expect(Math.min(...grey.slice(slim)), 'unter dem Balken weiß').toBeGreaterThan(250);
   });
 
   // The bar is most transparent at the lower edge of the glyphs, so the contrast is read there.
@@ -177,13 +185,22 @@ test.describe('Header über dem Inhalt (S3)', () => {
     }
   });
 
-  test('[S3] Mobil: bei offenem Menü ist der Balken über dem Inhalt deckend', async ({ page }) => {
-    test.skip(!isMobile(page), 'nur mobil');
-    await scrollOverContent(page);
-    await menuButton(page).click();
-    await expect(header(page)).toHaveCSS('background-color', 'rgb(28, 28, 28)');
-    await expect(header(page)).toHaveCSS('background-image', 'none');
-  });
+  for (const place of ['über dem Hero', 'über dem Inhalt']) {
+    test(`[S3] Mobil: ${place} sind Balken und offenes Menü eine deckende Fläche`, async ({
+      page,
+    }) => {
+      test.skip(!isMobile(page), 'nur mobil');
+      if (place === 'über dem Inhalt') await scrollOverContent(page);
+      await menuButton(page).click();
+      const menu = page.locator('#main-nav');
+      for (const part of [header(page), menu]) {
+        await expect(part).toHaveCSS('background-color', 'rgb(28, 28, 28)');
+        await expect(part).toHaveCSS('background-image', 'none');
+      }
+      const [bar, panel] = [(await header(page).boundingBox())!, (await menu.boundingBox())!];
+      expect(Math.abs(panel.y - bar.y - bar.height), 'Lücke dazwischen').toBeLessThanOrEqual(1);
+    });
+  }
 });
 
 /**
