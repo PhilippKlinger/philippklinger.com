@@ -2,11 +2,17 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { pages } from './support/site';
 
-// Responsive pass over cards, project rows, steps and footer (spec 11, 16.1, AK15). Runs in every project; on the
-// phone it also checks 320 px, the narrowest width a page has to reflow to (WCAG 1.4.10).
+// Responsive pass over cards, project rows, steps and footer (spec 11, 16.1, AK15). Runs in every
+// project, each with the widths around it: common phones from 320 px, the narrowest width a page
+// has to reflow to (WCAG 1.4.10), tablets, laptops and large monitors.
 const fixtureText = readFileSync('e2e/fixtures/status.json', 'utf8');
 const projectPages = pages.filter((path) => path.startsWith('/projekte/'));
-const narrowest = 320;
+const widthsAround: Record<number, number[]> = {
+  390: [320, 360, 390, 412, 430, 600, 767],
+  768: [768, 844, 959, 960, 1024, 1099],
+  1440: [1100, 1280, 1366, 1440],
+  1920: [1920, 2560],
+};
 const boxes = '.card, .row, .panel, .block, footer .footer';
 
 /** Real snapshot with a fresh time, so every step shows its longest real label. */
@@ -24,15 +30,9 @@ async function open(page: Page, path: string): Promise<void> {
   await page.waitForFunction(() => !document.querySelector('app-delivery-chain .tab:not([role])'));
 }
 
-/** The project width, and on the phone the narrowest width as well. */
-function widths(page: Page): number[] {
-  const width = page.viewportSize()!.width;
-  return width < 768 ? [width, narrowest] : [width];
-}
-
 async function atEachWidth(page: Page, check: (width: number) => Promise<void>): Promise<void> {
-  const { height } = page.viewportSize()!;
-  for (const width of widths(page)) {
+  const { width: own, height } = page.viewportSize()!;
+  for (const width of widthsAround[own]) {
     await page.setViewportSize({ width, height });
     await check(width);
   }
@@ -112,6 +112,65 @@ test.describe('Responsive', () => {
       });
     });
   }
+
+  test('[Design] Name in einer Zeile, Projekttitel brechen nicht um', async ({ page }) => {
+    await open(page, '/');
+    await atEachWidth(page, async (width) => {
+      const broken = await page.locator('.hero .name, #projekte h3').evaluateAll((titles) =>
+        titles
+          .filter((title) => {
+            const { lineHeight } = getComputedStyle(title);
+            return title.getBoundingClientRect().height > parseFloat(lineHeight) * 1.5;
+          })
+          .map((title) => title.textContent),
+      );
+      expect(broken, `bei ${width} px`).toEqual([]);
+    });
+  });
+
+  test('[Design] der Hero passt samt allen Stationen auf den ersten Bildschirm', async ({
+    page,
+  }) => {
+    const sizes: Record<number, [number, number][]> = {
+      390: [
+        [360, 800],
+        [390, 844],
+        [412, 915],
+        [430, 932],
+      ],
+      768: [
+        [768, 1024],
+        [820, 1180],
+      ],
+      1440: [
+        [1280, 720],
+        [1440, 900],
+      ],
+      1920: [
+        [1920, 1080],
+        [2560, 1440],
+      ],
+    };
+    await open(page, '/');
+    for (const [width, height] of sizes[page.viewportSize()!.width]) {
+      await page.setViewportSize({ width, height });
+      const last = (await page.locator('.hero .station').last().boundingBox())!;
+      expect(last.y + last.height, `${width} × ${height}`).toBeLessThanOrEqual(height);
+    }
+  });
+
+  test('[Design] ein großer Monitor zeigt die Seite größer, nicht kleiner in der Mitte', async ({
+    page,
+  }) => {
+    test.skip(page.viewportSize()!.width !== 1920, 'die Größen stellt der Test selbst ein');
+    await open(page, '/');
+    const share = async (width: number, height: number) => {
+      await page.setViewportSize({ width, height });
+      return (await page.locator('.hero .stations').boundingBox())!.width / width;
+    };
+    const usual = await share(1920, 1080);
+    expect(Math.abs((await share(2560, 1440)) - usual)).toBeLessThan(0.06);
+  });
 
   test('[AK15] Footer-Zeile bleibt lesbar', async ({ page }) => {
     await open(page, '/');

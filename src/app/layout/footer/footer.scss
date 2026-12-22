@@ -32,13 +32,14 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
+  font-size: var(--text-sm);
 }
 
-// A flex row, so each link is a touch target of its own and the line wraps between them.
+// Each link is a touch target of its own. Below each other until there is room for one line, so
+// no dot is left alone at the end of a line.
 .built {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
   column-gap: var(--space-xs);
   font-family: var(--font-code);
   font-size: var(--text-sm);
@@ -50,6 +51,10 @@
     min-height: var(--size-touch);
     color: inherit;
   }
+
+  .dot {
+    display: none;
+  }
 }
 
 // The identity column gives way first, the name stays on one line.
@@ -60,9 +65,10 @@
 }
 
 .links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-md);
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-sm);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -89,7 +95,22 @@
   }
 
   .links {
-    flex-direction: column;
+    grid-template-columns: auto;
     gap: 0;
+  }
+}
+
+@include bp.from(pipeline) {
+  .identity {
+    font-size: var(--text-base);
+  }
+
+  .built {
+    flex-flow: row wrap;
+    align-items: center;
+
+    .dot {
+      display: inline;
+    }
   }
 }
