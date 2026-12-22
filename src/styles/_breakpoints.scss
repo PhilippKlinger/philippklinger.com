@@ -17,3 +17,10 @@ $breakpoints: (
     @content;
   }
 }
+
+// For the few styles that only the smaller side needs.
+@mixin until($name) {
+  @media (max-width: map.get($breakpoints, $name) - 0.02px) {
+    @content;
+  }
+}
