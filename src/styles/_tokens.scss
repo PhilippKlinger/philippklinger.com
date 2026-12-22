@@ -41,8 +41,9 @@
   --text-logo: 1.75rem;
   --text-heading: 2.5rem;
   --text-display: 3.5rem;
-  --text-page-title: 5rem;
-  --text-page-title-fluid: 7vw;
+  // Subpages: titles grow with the width. The lower bounds keep long words inside 390 px, the upper
+  // one keeps "Neuro Check-in" in one line beside the image.
+  --text-page-title: clamp(2.5rem, 5.6vw, 4.5rem);
   --text-section-title: clamp(2rem, 4vw, 3rem);
 
   --space-3xs: 0.125rem;

@@ -27,9 +27,7 @@ export const projectPageTexts = {
   back: 'Zurück zur Projektliste',
   askTitle: 'Fragen zu diesem Projekt?',
   askButton: 'Schreib mir',
-  listLink: 'Zur Projektliste',
-  nextLabel: 'Nächstes Projekt',
-  navLabel: 'Projekte',
+  nextLabel: 'Nächstes Projekt:',
 };
 
 export const projects: Project[] = [

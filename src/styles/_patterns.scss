@@ -1,20 +1,8 @@
-// Way back to the start page, used by project and legal pages. Touch target of at least 44 px.
-@mixin back-link {
-  display: inline-flex;
-  gap: var(--space-xs);
-  align-items: center;
-  justify-self: start;
-  min-height: var(--size-touch);
-  font-family: var(--font-code);
-}
+// Looks shared by the subpages (project, legal and 404 pages).
 
-// Diagonal accent stripes behind images (PK-29), tokens only.
-@mixin stripes($angle, $gap) {
-  background: repeating-linear-gradient(
-    $angle,
-    var(--color-accent) 0 0.125rem,
-    transparent 0.125rem $gap
-  );
+@mixin page-title {
+  font-size: var(--text-page-title);
+  line-height: var(--leading-title);
 }
 
 // Running text, without a single word in the last line.
@@ -22,6 +10,13 @@
   font-size: var(--text-prose);
   color: var(--color-text-muted);
   text-wrap: pretty;
+}
+
+// Link inside running text. The padding makes it a touch target of at least 44 px without moving
+// the lines around it.
+@mixin text-link {
+  padding-block: var(--space-snug);
+  text-underline-offset: 0.2em;
 }
 
 // Link that stands alone, a touch target of at least 44 px.
@@ -32,4 +27,31 @@
   font-family: var(--font-code);
   font-size: var(--text-sm);
   text-underline-offset: 0.2em;
+}
+
+// Way back to the start page. Its place at the top says enough, so the line shows on demand only.
+@mixin back-link {
+  @include code-link;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+// The one filled button of a page.
+@mixin button {
+  @include code-link;
+  padding-inline: var(--space-loose);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--color-text);
+  }
 }

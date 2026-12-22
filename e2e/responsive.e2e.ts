@@ -7,7 +7,7 @@ import { pages } from './support/site';
 const fixtureText = readFileSync('e2e/fixtures/status.json', 'utf8');
 const projectPages = pages.filter((path) => path.startsWith('/projekte/'));
 const narrowest = 320;
-const boxes = '.card, .row, .panel, .block, .part, footer .footer';
+const boxes = '.card, .row, .panel, .block, footer .footer';
 
 /** Real snapshot with a fresh time, so every step shows its longest real label. */
 async function serveStatus(page: Page): Promise<void> {

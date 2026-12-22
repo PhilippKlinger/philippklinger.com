@@ -4,53 +4,23 @@ import { projects } from '../src/content/projects';
 // Project pages /projekte/<slug>/ (spec 7). The site-wide checks in
 // site, layout, seo and a11y cover them through the prerender manifest.
 
-// Breakpoint card of src/styles/_breakpoints.scss: head and cards side by side from here.
+// Breakpoint card of src/styles/_breakpoints.scss: image and rows side by side from here.
 const isBeside = (page: Page) => (page.viewportSize()?.width ?? 0) >= 960;
 
-// Breakpoints of src/styles/_breakpoints.scss: decision and failure side by side from tablet,
-// the architecture card in two columns from desktop.
-const isTablet = (page: Page) => (page.viewportSize()?.width ?? 0) >= 768;
-const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1440;
-
-/** [g3] Architecture over the full width; decision and failure below, of the same height. */
-async function expectThreeCards(page: Page) {
-  const cards = page.locator('main .how-built .card');
-  await expect(cards).toHaveCount(3);
-  const grid = (await page.locator('main .how-built .cards').boundingBox())!;
-  const [architecture, decision, failure] = await Promise.all(
-    (await cards.all()).map(async (card) => (await card.boundingBox())!),
-  );
-  expect(architecture.width).toBeCloseTo(grid.width, 0);
-  expect(decision.y).toBeGreaterThanOrEqual(architecture.y + architecture.height);
-  if (!isTablet(page)) {
-    expect(failure.y).toBeGreaterThanOrEqual(decision.y + decision.height);
-    return;
-  }
-  expect(failure.y).toBeCloseTo(decision.y, 0);
-  expect(failure.height).toBeCloseTo(decision.height, 0);
-  expect(failure.x).toBeGreaterThanOrEqual(decision.x + decision.width);
-}
-
-/** [g3] An arrow hangs at the end of the previous part and no part breaks inside. */
-// A part may only break below tablet (the longest one passes 320 px otherwise).
-async function expectArrowsAtLineEnd(page: Page, { noBreak = isTablet(page) } = {}) {
-  const parts = await page.locator('main .parts li').evaluateAll((items) =>
-    items.map((item, index) => ({
-      before: getComputedStyle(item, '::before').content,
-      after: getComputedStyle(item, '::after').content,
-      last: index === items.length - 1,
-      // One client rect per line box: a wrapped part gives more than one.
-      lines: (() => {
-        const range = document.createRange();
-        range.selectNodeContents(item.firstElementChild!);
-        return range.getClientRects().length;
-      })(),
-    })),
-  );
-  for (const part of parts) {
-    expect(['none', 'normal']).toContain(part.before);
-    expect(part.after.startsWith('"→"')).toBe(!part.last);
-    if (noBreak) expect(part.lines).toBe(1);
+/** Architecture, decision and failure below each other, from the breakpoint on in two columns. */
+async function expectThreeRows(page: Page) {
+  const rows = page.locator('main .how-built .row');
+  await expect(rows.locator('h3')).toHaveText(['Architektur', 'Entscheidung', 'Fehler & Fix']);
+  let bottom = 0;
+  for (const row of await rows.all()) {
+    const box = (await row.boundingBox())!;
+    const name = (await row.locator('h3').boundingBox())!;
+    const text = (await row.locator('p').first().boundingBox())!;
+    // One pixel for rounding, the rows share an edge.
+    expect(box.y).toBeGreaterThanOrEqual(bottom - 1);
+    bottom = box.y + box.height;
+    if (isBeside(page)) expect(text.x).toBeGreaterThanOrEqual(name.x + name.width);
+    else expect(text.y).toBeGreaterThanOrEqual(name.y + name.height);
   }
 }
 
@@ -60,7 +30,7 @@ for (const project of projects) {
       await page.goto(`/projekte/${project.slug}/`);
     });
 
-    test('[D1] [D9] Kopf, Software Delivery und drei Karten in dieser Reihenfolge', async ({
+    test('[D1] [D9] Kopf, Software Delivery und drei Zeilen in dieser Reihenfolge', async ({
       page,
     }) => {
       const main = page.locator('main');
@@ -69,9 +39,7 @@ for (const project of projects) {
         'Software Delivery',
         'Wie es gebaut ist',
       ]);
-      await expect(main.locator('.signal .state')).toBeVisible();
       await expect(main.locator('.summary')).toHaveText(project.summary);
-      await expect(main.locator('.tech')).toHaveCount(0);
       await expect(main.locator('.media')).toBeVisible();
       const links = main.locator('.links a');
       await expect(links).toHaveCount(project.links.length);
@@ -79,8 +47,13 @@ for (const project of projects) {
         await expect(links.nth(index)).toHaveAccessibleName(link.label);
         await expect(links.nth(index)).toHaveAttribute('href', link.url);
       }
-      if (project.links.length > 0) await expect(links.first()).toHaveClass(/button-primary/);
-      await expectThreeCards(page);
+      // One filled button, the other links are text.
+      await expect(main.locator('.button-primary')).toHaveText([project.links[0].label]);
+      await expectThreeRows(page);
+    });
+
+    test('keine Pfeile in Texten, Knöpfen und Links', async ({ page }) => {
+      expect(await page.locator('main').innerText()).not.toMatch(/[←→↗›]/);
     });
 
     const preview = project.preview;
@@ -150,11 +123,11 @@ test('[Hosting] unbekannter Slug liefert Status 404', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText('Seite nicht gefunden');
 });
 
-test('[Spec 16.3] Platzhalter ohne Bild hat das Seitenverhältnis 16:10', async ({ page }) => {
+test('[Spec 16.3] ohne Bild bleibt kein leerer Rahmen', async ({ page }) => {
   // The page of the site itself is the only one without a preview image.
   await page.goto('/projekte/portfolio/');
-  const media = (await page.locator('main .media').boundingBox())!;
-  expect(Math.abs(media.height - (media.width * 10) / 16)).toBeLessThanOrEqual(1);
+  await expect(page.locator('main h1')).toBeVisible();
+  await expect(page.locator('main .media')).toHaveCount(0);
 });
 
 test('[Spec 16.3] Bild ab 960 px neben dem Text, darunter unter dem Text', async ({ page }) => {
@@ -168,29 +141,28 @@ test('[Spec 16.3] Bild ab 960 px neben dem Text, darunter unter dem Text', async
   }
 });
 
-test('[g3] Architektur: Bausteine ohne Pfeil am Zeilenanfang, Videoflix ab 1440 px in einer Zeile', async ({
-  page,
-}) => {
-  await page.goto('/projekte/videoflix/');
-  await expectArrowsAtLineEnd(page);
-  if (!isDesktop(page)) return;
-  const tops = await page
-    .locator('main .parts li')
-    .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
-  expect(new Set(tops).size).toBe(1);
-  const text = (await page.locator('main .card-architecture p').boundingBox())!;
-  const parts = (await page.locator('main .parts').boundingBox())!;
-  expect(parts.x).toBeGreaterThanOrEqual(text.x + text.width);
+test('Titel „Neuro Check-in“ bricht nie innerhalb von „Check-in“', async ({ page }) => {
+  await page.goto('/projekte/neuro-check-in/');
+  await page.evaluate(() => document.fonts.ready);
+  const { height } = page.viewportSize()!;
+  for (const width of [page.viewportSize()!.width, 960, 320]) {
+    await page.setViewportSize({ width, height });
+    const lines = await page
+      .locator('main h1 .word')
+      .last()
+      .evaluate((word) => {
+        const range = document.createRange();
+        range.selectNodeContents(word);
+        return range.getClientRects().length;
+      });
+    expect(lines, `„Check-in“ bei ${width} px`).toBe(1);
+  }
 });
 
-test('[g3] Architektur bei 320 px ohne horizontales Scrollen, Pfeile am Zeilenende', async ({
-  page,
-}) => {
+test('[g3] bei 320 px ohne horizontales Scrollen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   for (const project of projects) {
     await page.goto(`/projekte/${project.slug}/`);
-    // At 320 px the longest part of vps-plattform may break; nothing may pass the edge.
-    await expectArrowsAtLineEnd(page);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

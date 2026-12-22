@@ -6,45 +6,36 @@ const pages = Object.entries(projectPageContent) as [string, ProjectPageContent]
 const allText = JSON.stringify(projectPageContent);
 
 const isFilled = (text: string) => text.trim().length > 0;
-const wordsOf = (value: object) => JSON.stringify(Object.values(value)).match(/[\p{L}\d]+/gu);
+const wordsOf = (text: string) => text.match(/[\p{L}\d]+/gu) ?? [];
 
-// Spec 16.3 (D9) asked for 70 words; the approved texts name cause and fix in full.
-const MAX_CARD_WORDS = 100;
-const cardsOf = ({ architecture, decisions, failure }: ProjectPageContent): [string, object][] => [
-  ['architecture', [architecture.summary, ...architecture.parts]],
-  ['decision', decisions[0]],
-  ['failure', failure],
-];
+// Spec 16.3 (D9): a row of the block stays short enough to read in one go.
+const MAX_WORDS = 70;
 
 describe('projectPageContent', () => {
   it('covers exactly the four projects of the routes', () => {
     expect(Object.keys(projectPageContent)).toEqual(projects.map((project) => project.slug));
   });
 
-  it.each(pages)('%s has exactly one decision and one failure', (_slug, content) => {
-    expect(content.decisions).toHaveLength(1);
-    expect(Object.values(content.decisions[0]).every(isFilled)).toBe(true);
-    expect(Object.keys(content.failure)).toEqual(['title', 'found', 'changed']);
-    expect(Object.values(content.failure).every(isFilled)).toBe(true);
+  it.each(pages)('%s has one text of 70 words or less per row', (_slug, content) => {
+    for (const row of ['architecture', 'decision', 'failure'] as const) {
+      expect(isFilled(content[row]), row).toBe(true);
+      expect(wordsOf(content[row]).length, row).toBeLessThanOrEqual(MAX_WORDS);
+    }
   });
 
-  it.each(pages)('%s keeps every card at 100 words or less', (_slug, content) => {
-    for (const [name, card] of cardsOf(content)) {
-      expect(wordsOf(card)?.length ?? 0, name).toBeLessThanOrEqual(MAX_CARD_WORDS);
-    }
+  it.each(pages)('%s names the trade-off of its decision', (_slug, content) => {
+    expect(content.decision).toContain('Trade-off: ');
   });
 
   describe('the VPS platform', () => {
     const content = projectPageContent['vps-plattform']!;
 
     it('tells the real Trivy finding as its failure', () => {
-      expect(JSON.stringify(content.failure)).toContain('CVE-2026-111497');
+      expect(content.failure).toContain('kritischen CVE in Brotli');
     });
 
     it('names no Kuma version, CVE count or date in its decision', () => {
-      expect(JSON.stringify(content.decisions)).not.toMatch(
-        /\d+\.\d+\.\d+|fünf|\d+ (kritische|CVE)/i,
-      );
+      expect(content.decision).not.toMatch(/\d+\.\d+\.\d+|fünf|\d+ (kritische|CVE)/i);
     });
 
     it('leaves out what is not proven or not public', () => {
@@ -52,11 +43,10 @@ describe('projectPageContent', () => {
     });
   });
 
-  it.each(pages)('%s has an architecture with a summary and 2 to 6 parts', (_slug, content) => {
-    expect(isFilled(content.architecture.summary)).toBe(true);
-    expect(content.architecture.parts.length).toBeGreaterThanOrEqual(2);
-    expect(content.architecture.parts.length).toBeLessThanOrEqual(6);
-    expect(content.architecture.parts.every(isFilled)).toBe(true);
+  it.each(pages)('%s has an architecture of 2 to 6 parts', (_slug, content) => {
+    expect(content.parts.length).toBeGreaterThanOrEqual(2);
+    expect(content.parts.length).toBeLessThanOrEqual(6);
+    expect(content.parts.every(isFilled)).toBe(true);
   });
 
   it('has no internal values', () => {
