@@ -121,6 +121,8 @@ test('[Hosting] unbekannter Slug liefert Status 404', async ({ page }) => {
   const response = await page.goto('/projekte/gibts-nicht/');
   expect(response?.status()).toBe(404);
   await expect(page.locator('h1')).toHaveText('Seite nicht gefunden');
+  const home = page.getByRole('link', { name: 'Zur Startseite' });
+  expect((await home.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
 
 test('[Spec 16.3] ohne Bild bleibt kein leerer Rahmen', async ({ page }) => {
