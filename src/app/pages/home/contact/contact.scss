@@ -2,12 +2,12 @@
 
 .contact {
   display: grid;
-  gap: var(--space-lg);
+  gap: var(--space-md);
   padding-bottom: var(--space-section);
 }
 
 .intro {
-  margin-top: var(--space-md);
+  margin-top: var(--space-sm);
   font-size: var(--text-prose);
   color: var(--color-text-muted);
 }
@@ -20,7 +20,7 @@
 
 .channels {
   display: grid;
-  gap: var(--space-sm);
+  gap: var(--space-2xs);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -35,18 +35,31 @@
 }
 
 @include bp.from(tablet) {
-  // The section is about one screen high (_base.scss). Text and links stay one block in the
-  // middle of it; spread over that height they would read as two unrelated parts.
+  // An upright tablet is far higher than this short last section: no full screen for it here.
   .contact {
     grid-template-columns: 1fr 1fr;
     gap: var(--space-xl);
-    align-content: center;
     align-items: center;
-    padding-bottom: 0;
+    min-height: 0;
+  }
+
+  .intro {
+    margin-top: var(--space-md);
   }
 
   .channels {
+    gap: var(--space-sm);
     padding-left: var(--space-xl);
     border-left: var(--border-width) solid var(--color-line);
+  }
+}
+
+@include bp.from(pipeline) {
+  // From here the section is about one screen high (_base.scss). Text and links stay one block in
+  // the middle of it; spread over that height they would read as two unrelated parts.
+  .contact {
+    align-content: center;
+    min-height: calc(100svh - var(--section-landing));
+    padding-bottom: 0;
   }
 }

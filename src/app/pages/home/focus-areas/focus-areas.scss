@@ -1,8 +1,7 @@
 @use 'breakpoints' as bp;
 
-// Room for four lines of description and a little air, so the tool lists of cards side by side
-// start at the same height (S6, variant B).
-$description-height: 6.3em;
+// Two columns of tools as soon as the card is wide enough for them.
+$tool-width: 15rem;
 
 :host {
   display: block;
@@ -19,8 +18,8 @@ $description-height: 6.3em;
 
 .areas {
   display: grid;
-  gap: var(--space-md);
-  margin: var(--space-lg) 0 0;
+  gap: var(--space-sm);
+  margin: var(--space-md) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -30,13 +29,18 @@ h3 {
 }
 
 .description {
-  margin-block: var(--space-sm) var(--space-md);
+  margin-block: var(--space-xs) var(--space-sm);
   color: var(--color-text-muted);
 }
 
 // One tool per row, divided by a faint line: calmer than pills of different widths (S6, variant B).
+// The line above the first row is cut off, whatever the number of columns.
 .tools {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min($tool-width, 100%), 1fr));
+  column-gap: var(--space-lg);
+  align-content: start;
+  overflow: hidden;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -45,14 +49,12 @@ h3 {
     display: flex;
     align-items: center;
     gap: var(--space-xs);
-    padding: var(--space-compact) 0;
+    margin-top: calc(-1 * var(--border-width));
+    padding: var(--space-xs) 0;
+    border-top: var(--border-width) solid var(--color-line-faint);
     font-family: var(--font-code);
     font-size: var(--text-sm);
     white-space: nowrap;
-  }
-
-  li + li {
-    border-top: var(--border-width) solid var(--color-line-faint);
   }
 
   // Sized to the text, one token colour for all logos (no brand colours).
@@ -64,7 +66,22 @@ h3 {
   }
 }
 
-@include bp.from(desktop) {
+@include bp.from(tablet) {
+  .areas {
+    gap: var(--space-md);
+    margin-top: var(--space-lg);
+  }
+
+  .description {
+    margin-block: var(--space-sm) var(--space-md);
+  }
+
+  .tools li {
+    padding-block: var(--space-compact);
+  }
+}
+
+@include bp.from(pipeline) {
   // In the middle of the screen after a jump, as the about section.
   .section {
     display: grid;
@@ -75,7 +92,12 @@ h3 {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .description {
-    min-height: $description-height;
+  // Title, description and tools share their rows across the cards, so the tool lists start at
+  // the same height however long the descriptions are (S6).
+  .card {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
   }
 }

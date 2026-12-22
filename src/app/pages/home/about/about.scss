@@ -10,7 +10,7 @@
 
 .about {
   display: grid;
-  gap: var(--space-lg);
+  gap: var(--space-md);
   align-items: start;
 }
 
@@ -23,8 +23,10 @@
 .portrait {
   width: 100%;
   height: auto;
-  aspect-ratio: 1;
+  // Flatter on a phone, so the text begins on the first screen of the section.
+  aspect-ratio: 4 / 3;
   object-fit: cover;
+  object-position: 50% 15%;
   border-radius: var(--radius-card);
   filter: grayscale(1);
   transition: filter 0.3s ease;
@@ -37,10 +39,14 @@
 }
 
 // Three text styles only: the heading, the motto in the style of the hero claim, running text.
+// On a phone its parts join the grid of the section, so the heading comes first, as in every
+// other section, and the portrait below it.
 .body {
-  display: grid;
-  gap: var(--space-md);
-  max-width: var(--lead-width);
+  display: contents;
+}
+
+h2 {
+  order: -1;
 }
 
 .motto {
@@ -139,10 +145,25 @@ li:last-child .node {
 }
 
 @include bp.from(tablet) {
+  // The text is long, so it takes most of the width and the portrait stands at its top.
   .about {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
     gap: var(--space-xl);
-    align-items: center;
+  }
+
+  .portrait {
+    aspect-ratio: 1;
+    object-position: 50% 50%;
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-md);
+    max-width: var(--lead-width);
+  }
+
+  h2 {
+    order: 0;
   }
 }
 
@@ -150,7 +171,9 @@ li:last-child .node {
   // The portrait as tall as the text block. Taken out of the flow, so the text alone sets the
   // height of the row.
   .about {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-content: center;
+    align-items: center;
   }
 
   .portrait-media {
