@@ -247,6 +247,23 @@ test.describe('Liste', () => {
     expect(height).toBeLessThanOrEqual(2 * 844);
   });
 
+  test('[Design] Status und Zusatz stehen auf einer Schriftlinie', async ({ page }) => {
+    await serveStatus(page);
+    await openList(page);
+    await expect(signal(page, 'Buildorder')).toHaveText('CI grün');
+    const tops = await row(page, 'Buildorder')
+      .locator('.signal')
+      .evaluate((line) => {
+        const top = (selector: string) => {
+          const range = document.createRange();
+          range.selectNodeContents(line.querySelector(selector)!.lastChild!);
+          return range.getBoundingClientRect().top;
+        };
+        return [top('.state'), top('.signal-when')];
+      });
+    expect(Math.abs(tops[0] - tops[1]), tops.join(', ')).toBeLessThan(0.5);
+  });
+
   test('[L3] Statuszeile folgt den Daten, Berichte zählen ihre Liste', async ({ page }) => {
     await serveStatus(page);
     await page.goto('/');
