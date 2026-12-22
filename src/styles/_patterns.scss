@@ -15,7 +15,7 @@
 // Link inside running text. The padding makes it a touch target of at least 44 px without moving
 // the lines around it.
 @mixin text-link {
-  padding-block: var(--space-snug);
+  padding-block: calc((var(--size-touch) - 1em) / 2);
   text-underline-offset: 0.2em;
 }
 
