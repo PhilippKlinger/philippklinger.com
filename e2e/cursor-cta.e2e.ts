@@ -297,6 +297,7 @@ const dot = (page: Page) => page.locator('app-cursor-dot');
 const heading = (page: Page) => page.locator('#projekte h2');
 
 const expectDotOn = (page: Page) => expect(dot(page)).toHaveCSS('opacity', '1');
+const CONTROLS = 'a[href], button, summary, [role="tab"]';
 const expectDotOff = (page: Page) => expect(dot(page)).toHaveCSS('opacity', '0');
 const expectNormalPointer = (page: Page) =>
   expect(page.locator('html')).not.toHaveClass(/has-custom-cursor/);
@@ -403,6 +404,35 @@ test.describe('eigener Zeiger', () => {
     await expectDotOn(page);
     await expectDotSize(page, '20px');
   });
+
+  // Every control of the page in turn, not one example per kind: tabs and "Mehr" were missed.
+  for (const [name, path, width] of [
+    ['Startseite', '/', 1440],
+    ['Startseite im schmalen Fenster', '/', 600],
+    ['Projektseite', '/projekte/videoflix/', 1440],
+  ] as const) {
+    test(`[PK-36] ${name}: über allem Klickbaren zeigt der Zeiger es an`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      // The stations of a project page become tabs with hydration.
+      if (path !== '/') await expect(page.getByRole('tab').first()).toBeVisible();
+      const controls = page.locator('main, app-header, app-footer').locator(CONTROLS);
+      const count = await controls.count();
+      expect(count).toBeGreaterThan(10);
+      for (let index = 0; index < count; index += 1) {
+        const control = controls.nth(index);
+        if (!(await control.isVisible())) continue;
+        await control.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await hoverCenter(page, control);
+        // The circle, or on a row of the project list the ring with its text.
+        await expect(
+          page.locator('app-cursor-dot.is-circle, app-cursor-cta.is-on').first(),
+          await control.innerText(),
+        ).toBeAttached();
+      }
+    });
+  }
 
   test('[PK-36] über einem gefüllten Knopf bleibt der Kreis sichtbar', async ({ page }) => {
     const accent = await accentColor(page);
