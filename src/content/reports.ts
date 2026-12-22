@@ -11,7 +11,7 @@ export const reportCard: {
   cta: DeliveryLink;
   preview: ProjectPreview;
 } = {
-  title: 'Security, Linux und Container',
+  title: 'DevSecOps',
   text: 'Praxisprojekte aus meiner DevSecOps-Weiterbildung, dokumentiert in meinem Blog auf Englisch: vom gehärteten Linux-Server bis zu Angriffen auf eine absichtlich unsichere Web-App im eigenen Testlab. Jeder Bericht zeigt Aufgabe, Vorgehen, Ergebnis und Belege.',
   status: 'Blog',
   chips: ['OWASP', 'SSH-Hardening', 'Docker Compose', 'Caddy'],

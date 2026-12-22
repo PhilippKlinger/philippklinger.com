@@ -15,7 +15,7 @@ const projectRow: RowContent = {
 const reportRow: RowContent = {
   ...projectRow,
   slug: 'projektberichte',
-  title: 'Security, Linux und Container',
+  title: 'DevSecOps',
   href: 'https://philippklinger.github.io/my-dso-blog/docs/projects',
   external: true,
   signal: { state: 'verified', status: '4 Berichte', when: '' },

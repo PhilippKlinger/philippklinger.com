@@ -37,13 +37,7 @@ type Change = (document: StatusFile) => void;
 const reportBase = 'https://philippklinger.github.io/my-dso-blog/docs/projects/';
 const failedNotice = 'Der aktuelle Stand ist gerade nicht abrufbar.';
 const staleNotice = 'Dieser Stand ist älter als einen Tag.';
-const titles = [
-  'Videoflix',
-  'Neuro Check-in',
-  'VPS-Plattform',
-  'Buildorder',
-  'Security, Linux und Container',
-];
+const titles = ['Videoflix', 'Neuro Check-in', 'VPS-Plattform', 'Buildorder', 'DevSecOps'];
 const hrefs = [
   '/projekte/videoflix/',
   '/projekte/neuro-check-in/',
@@ -277,7 +271,7 @@ test.describe('Liste', () => {
     );
     await expect(signal(page, 'Buildorder')).toHaveText('CI grün');
     await expect(row(page, 'Buildorder').locator('.signal-when')).toHaveText('zuletzt 10.11.');
-    await expect(signal(page, 'Security, Linux und Container')).toHaveText('Blog');
+    await expect(signal(page, 'DevSecOps')).toHaveText('Blog');
   });
 
   test('[Spec 11] Browser-Zurück stellt die Scroll-Position der Startseite wieder her', async ({
