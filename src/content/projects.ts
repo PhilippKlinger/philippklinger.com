@@ -93,7 +93,7 @@ export const projects: Project[] = [
       { label: 'Edge-Proxy auf GitHub', url: 'https://github.com/PhilippKlinger/vps-edge' },
       { label: 'Monitoring auf GitHub', url: 'https://github.com/PhilippKlinger/vps-monitoring' },
     ],
-    preview: { src: 'images/projects/vps-plattform.webp', width: 704, height: 380 },
+    preview: { src: 'images/projects/vps-plattform-v2.webp', width: 704, height: 380 },
   },
   {
     slug: 'buildorder',
