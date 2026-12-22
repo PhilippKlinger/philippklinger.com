@@ -1,9 +1,11 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { hazeTime } from '../src/app/layout/haze/haze-motion';
 import {
   expectBehindContent,
   expectOneDecorativeLayer,
   lineSteps,
   paintHaze,
+  visibleShare,
 } from './support/haze';
 import { countFrames, expectFramesRunning, expectNoFrames } from './support/motion';
 
@@ -25,7 +27,7 @@ declare global {
   }
 }
 
-// Far above the grain of 1.5 steps per channel, far below the measured gain of 20.
+// Far above the grain of 1.5 steps per channel, below the measured gain of 12 to 26.
 const POINTER_GAIN = 8;
 
 // Even grain stays near 0.1 steps from line to line, the stripes reached 0.4 to 1.3.
@@ -290,6 +292,18 @@ test('die Körnung bleibt gleichmäßig, auch wenn der Tab lange offen ist', asy
     const { columns, rows } = lineSteps(await paintHaze(page, minutes * 60_000));
     expect(columns, `senkrechte Streifen nach ${minutes} min`).toBeLessThan(EVEN_GRAIN);
     expect(rows, `waagerechte Streifen nach ${minutes} min`).toBeLessThan(EVEN_GRAIN);
+  }
+});
+
+// It once showed on 4 to 31 % of the page in this time, now on 54 % and more.
+test('der Haze ist vom ersten Bild an zu sehen, auch nach einem Tag', async ({
+  page,
+}, testInfo) => {
+  desktopOnly(testInfo);
+  const day = 24 * 60 * 60_000;
+  for (const now of [0, 5_000, 10_000, 15_000, 20_000, 25_000, day]) {
+    const share = visibleShare(await paintHaze(page, hazeTime(now)));
+    expect(share, `sichtbare Fläche nach ${now / 1000} s`).toBeGreaterThan(0.4);
   }
 });
 

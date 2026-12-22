@@ -93,6 +93,12 @@ export function lineSteps({ width, height, rgba }: HazePicture): { columns: numb
   return { columns: meanStep(columns), rows: meanStep(rows) };
 }
 
+/** Share of the picture, 0 to 1, where the haze is clearly brighter than the background of 28. */
+export function visibleShare({ rgba }: HazePicture): number {
+  const green = rgba.filter((_, index) => index % 4 === 1);
+  return green.filter((value) => value >= 40).length / green.length;
+}
+
 const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 const meanStep = (values: number[]) =>
   mean(values.slice(1).map((value, index) => Math.abs(value - values[index])));

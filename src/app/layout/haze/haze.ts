@@ -14,6 +14,7 @@ import {
   ease,
   FRAME_SAMPLES,
   frameTime,
+  hazeTime,
   isTooSlow,
   pointerEnergy,
   pollUntil,
@@ -108,7 +109,7 @@ export class Haze {
   }
 
   private drawStill(): void {
-    this.paint?.(0, this.light, 0);
+    this.paint?.(hazeTime(0), this.light, 0);
     this.state.set('still');
   }
 
@@ -152,7 +153,7 @@ export class Haze {
     if (document.hidden) return;
     this.moveLight(now);
     this.energy = pointerEnergy(this.energy, 0, this.lastFrame ? now - this.lastFrame : 0);
-    this.paint?.(now, this.light, this.energy);
+    this.paint?.(hazeTime(now), this.light, this.energy);
     this.measure(now);
   };
 

@@ -2,6 +2,9 @@ const RESOLUTION = 0.6;
 export const FRAME_SAMPLES = 120;
 const SLOW_FRAME_MS = 40;
 const LONGEST_FRAME_MS = 1000;
+// The haze is dense here and on the stretch around it, measured on the shader at all page widths.
+const DENSE_TIME_MS = 250_000;
+const TIME_SWING_MS = 45_000;
 const FULL_ENERGY_PX = 400;
 const ENERGY_LEFT_PER_FRAME = 0.94;
 const MS_PER_FRAME_AT_60_HZ = 1000 / 60;
@@ -21,6 +24,14 @@ export function renderSize(
 
 export function ease(current: number, target: number, factor: number): number {
   return current + (target - current) * factor;
+}
+
+/**
+ * The time the haze is drawn at. It swings back and forth instead of growing with the clock, so
+ * the page starts dense and stays dense, and it turns so slowly that nobody sees it.
+ */
+export function hazeTime(now: number): number {
+  return DENSE_TIME_MS + TIME_SWING_MS * Math.sin(now / TIME_SWING_MS);
 }
 
 /** Path of the light when no fine pointer can steer it. */

@@ -10,6 +10,10 @@ describe('haze shader', () => {
     expect(fragmentSource).toContain('col+=accent*pull*pull*.036');
   });
 
+  it('starts to show at a low density, so the haze covers more of the page', () => {
+    expect(fragmentSource).toContain('haze=smoothstep(.28,.70,n)');
+  });
+
   it('keeps the upper limit of the colour, so the accent text keeps 4.5:1', () => {
     expect(fragmentSource).toContain('col=min(col,vec3(.115,.315,.275))');
   });
