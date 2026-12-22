@@ -81,9 +81,11 @@ test('[Design] Porträt: ab 1100 px so hoch wie der Text, am Tablet quadratisch,
       expect(Math.abs(portrait.height - target), `Höhe bei ${size} px`).toBeLessThanOrEqual(1);
       continue;
     }
+    const heading = (await page.locator('#ueber-mich h2').boundingBox())!;
     const body = (await page.locator('#ueber-mich .body').boundingBox())!;
-    expect(Math.abs(portrait.height - body.height), `Höhe bei ${size} px`).toBeLessThanOrEqual(1);
-    expect(Math.abs(portrait.y - body.y), `Oberkante bei ${size} px`).toBeLessThanOrEqual(1);
+    const text = body.y + body.height - heading.y;
+    expect(Math.abs(portrait.height - text), `Höhe bei ${size} px`).toBeLessThanOrEqual(1);
+    expect(Math.abs(portrait.y - heading.y), `Oberkante bei ${size} px`).toBeLessThanOrEqual(1);
   }
 });
 
