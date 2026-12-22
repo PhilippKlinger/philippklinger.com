@@ -1,3 +1,14 @@
+// On a page shorter than the screen the footer stays at the bottom edge: main takes the rest.
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+main {
+  flex: 1;
+}
+
 main:focus {
   outline: none;
 }
