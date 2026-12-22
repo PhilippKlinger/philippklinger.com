@@ -63,6 +63,29 @@ test.describe('Hero', () => {
     expect((await claim.allInnerTexts()).join(' ').length).toBeGreaterThan(40);
   });
 
+  test('[Design] Rolle unter 960 px in zwei Zeilen, darüber in einer, nie mitten im Begriff', async ({
+    page,
+  }) => {
+    const { width: own, height } = page.viewportSize()!;
+    // 844 px is a phone held sideways.
+    for (const size of [own, 844, 959, 960]) {
+      await page.setViewportSize({ width: size, height });
+      const lines = await page.locator('.hero .role > span:not(.role-dot)').evaluateAll((parts) =>
+        parts.map((part) => {
+          const range = document.createRange();
+          range.selectNodeContents(part);
+          return [...new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)))];
+        }),
+      );
+      const label = `bei ${size} px`;
+      expect(
+        lines.map((tops) => tops.length),
+        `kein Umbruch im Begriff ${label}`,
+      ).toEqual([1, 1]);
+      expect(new Set(lines.flat()).size, `Zeilen ${label}`).toBe(size < 960 ? 2 : 1);
+    }
+  });
+
   test('[Design] zwei Buttons: Projekte ansehen → #projekte, Kontakt → #kontakt', async ({
     page,
   }) => {
