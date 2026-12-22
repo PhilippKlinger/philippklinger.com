@@ -75,7 +75,7 @@ const titleHeight = (page: Page) =>
   page.locator('.hero .title').evaluate((title) => title.getBoundingClientRect().height);
 // The longest pair the chain can show: a red station and a refresh that failed.
 const LONGEST_TITLE =
-  'How this site is built and run: Gestoppt bei Tests & Security, Production bleibt auf ' +
+  'So wird diese Seite gebaut und betrieben: Gestoppt bei Tests & Security, Production bleibt auf ' +
   'abc1234. Der aktuelle Stand ist gerade nicht abrufbar.';
 const desktopOnly = (testInfo: TestInfo) =>
   test.skip(testInfo.project.name !== 'desktop', 'Breiten stellt der Test selbst ein');
@@ -182,7 +182,7 @@ test.describe('Zustände', () => {
     // Wait for the failed refresh: its own notice must not add a second sentence.
     await expect(page.locator('app-project-list [role="status"]')).not.toBeEmpty();
     await expect(page.locator('.hero .title')).toHaveText(
-      'How this site is built and run: Dieser Stand ist gerade nicht abrufbar.',
+      'So wird diese Seite gebaut und betrieben: Dieser Stand ist gerade nicht abrufbar.',
     );
     await expect(page.locator('.hero [data-state="done"]')).toHaveCount(0);
     await expect(page.locator('.hero .value a')).toHaveText([

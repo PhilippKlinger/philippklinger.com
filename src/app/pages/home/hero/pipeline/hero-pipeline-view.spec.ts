@@ -87,7 +87,9 @@ describe('HeroPipelineView', () => {
   it('renders six stations with the label of the chain', () => {
     const host = render(proven());
     expect(host.querySelectorAll('.station')).toHaveLength(6);
-    expect(host.querySelector('.title')?.textContent).toContain('How this site is built and run:');
+    expect(host.querySelector('.title')?.textContent).toContain(
+      'So wird diese Seite gebaut und betrieben:',
+    );
   });
 
   it('shows a failed station with its word and an alert next to the label', () => {
@@ -119,7 +121,7 @@ describe('HeroPipelineView', () => {
   it('says only once that nothing can be read when the refresh fails too', async () => {
     const host = await afterFailedRefresh(null);
     expect(host.querySelector('.title')?.textContent?.trim()).toBe(
-      'How this site is built and run: Dieser Stand ist gerade nicht abrufbar.',
+      'So wird diese Seite gebaut und betrieben: Dieser Stand ist gerade nicht abrufbar.',
     );
   });
 
