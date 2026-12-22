@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import type { ProjectPreview } from '../../../../../content/projects';
 import type { DeliveryView } from '../../../../../content/software-delivery';
@@ -31,13 +32,12 @@ const foldLabel = 'Mehr';
 /** The whole row is one link, with no other link inside. */
 @Component({
   selector: 'app-project-row',
-  imports: [ExternalLink, StateBadge],
+  imports: [ExternalLink, NgTemplateOutlet, StateBadge],
   templateUrl: './project-row.html',
   styleUrl: './project-row.scss',
 })
 export class ProjectRow {
   readonly row = input.required<RowContent>();
   protected readonly cta = computed(() => (this.row().external ? ctas.external : ctas.details));
-  protected readonly tech = computed(() => this.row().tech.join(' · '));
   protected readonly foldLabel = foldLabel;
 }

@@ -21,7 +21,7 @@
     <h3>{{ row().title }}</h3>
   </div>
   <p class="text">{{ row().summary }}</p>
-  <p class="tech">{{ tech() }}</p>
+  <p class="tech"><ng-container [ngTemplateOutlet]="tools" /></p>
   <span class="cta">
     <span class="cta-text">{{ cta().text }}</span>
     <span class="arrow" aria-hidden="true">{{ cta().arrow }}</span>
@@ -43,6 +43,18 @@
       />
     }
     <p class="fold-text">{{ row().summary }}</p>
-    <p class="fold-tech">{{ tech() }}</p>
+    <p class="fold-tech"><ng-container [ngTemplateOutlet]="tools" /></p>
   </div>
 </details>
+
+<!-- The dot belongs to the tool before it, so a wrapped line never starts with one. -->
+<ng-template #tools>
+  @for (tool of row().tech; track tool) {
+    @if ($last) {
+      <span class="tool">{{ tool }}</span>
+    } @else {
+      <span class="tool">{{ tool }} <span class="dot">·</span></span
+      >&ngsp;
+    }
+  }
+</ng-template>

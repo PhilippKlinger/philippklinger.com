@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { projects } from '../src/content/projects';
+import { contrast } from './support/colour';
 import { revealSections } from './support/motion';
 
 declare global {
@@ -232,6 +233,26 @@ test.describe('Liste', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow, 'bei 320 px breiter als der Viewport').toBeLessThanOrEqual(0);
+  });
+
+  test('[Design] Technik in Akzentfarbe, Punkte gedämpft, beide lesbar auf dem hellsten Haze', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    // The highest value the haze shader can reach, as in contrast.e2e.ts.
+    const brightestHaze = 'rgb(31, 82, 72)';
+    for (const line of ['.tech', '.fold-tech']) {
+      const tool = items(page).first().locator(`${line} .tool`).first();
+      const dot = tool.locator('.dot');
+      await expect(tool).toHaveCSS('color', 'rgb(61, 207, 182)');
+      await expect(tool).toHaveCSS('font-weight', '500');
+      await expect(tool).toHaveCSS('border-top-style', 'none');
+      await expect(dot).toHaveCSS('color', 'rgb(198, 198, 198)');
+      for (const part of [tool, dot]) {
+        const color = await part.evaluate((el) => getComputedStyle(el).color);
+        expect(contrast(color, brightestHaze), line).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 
   test('[L9] mobil höchstens zwei Bildschirme', async ({ page }, testInfo) => {
@@ -596,6 +617,26 @@ test.describe('Handy: Details einklappbar', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('[Design] offen: keine Zeile der Technik beginnt mit einem Punkt', async ({
+    page,
+  }, testInfo) => {
+    onlyIn(testInfo, 'mobile');
+    await openList(page);
+    for (const summary of await folds(page).locator('summary').all()) await summary.click();
+    for (const width of [390, 360, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      const starts = await page.locator('#projekte .fold-tech').evaluateAll((lines) =>
+        lines.map((line) => {
+          const left = line.getBoundingClientRect().left;
+          return [...line.querySelectorAll('.dot')].filter(
+            (dot) => dot.getBoundingClientRect().left - left < 1,
+          ).length;
+        }),
+      );
+      expect(starts, `bei ${width} px`).toEqual(starts.map(() => 0));
+    }
   });
 
   test('[c] die Liste ist auf dem Handy deutlich kürzer', async ({ page }, testInfo) => {

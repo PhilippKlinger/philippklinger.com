@@ -123,6 +123,17 @@ h3 {
   white-space: nowrap;
 }
 
+// The tools stand out by colour alone, the dots between them step back.
+.tool {
+  font-weight: var(--weight-medium);
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.dot {
+  color: var(--color-text-muted);
+}
+
 .cta {
   display: inline-flex;
   grid-area: cta;
