@@ -50,7 +50,9 @@
 }
 
 .text {
+  font-size: var(--text-prose);
   color: var(--color-text-muted);
+  text-wrap: pretty;
 }
 
 .path {
@@ -145,6 +147,24 @@ li:last-child .node {
 }
 
 @include bp.from(pipeline) {
+  // The portrait as tall as the text block. Taken out of the flow, so the text alone sets the
+  // height of the row.
+  .about {
+    align-content: center;
+  }
+
+  .portrait-media {
+    position: relative;
+    align-self: stretch;
+  }
+
+  .portrait {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
   .track,
   .fill {
     inset: calc(var(--node) / 2) calc(var(--node) / 2) auto;
