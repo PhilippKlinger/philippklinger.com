@@ -312,6 +312,21 @@ test.describe('Vorschaubild', () => {
   const boxOf = async (locator: Locator): Promise<Box> => (await locator.boundingBox())!;
   const overlaps = (a: Box, b: Box) =>
     a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  /** Every visible image of the list in its own proportions, so nothing is cut off. */
+  async function expectUncropped(page: Page): Promise<void> {
+    const images = await page.locator('#projekte img:visible').evaluateAll((all) =>
+      all.map((image) => {
+        const { width, height } = image.getBoundingClientRect();
+        const own = Number(image.getAttribute('width')) / Number(image.getAttribute('height'));
+        return { src: image.getAttribute('src'), shown: width / height, own };
+      }),
+    );
+    expect(images.length).toBeGreaterThan(0);
+    for (const { src, shown, own } of images) {
+      // One frame for all: the images differ by up to 2 %, the border takes a little as well.
+      expect(Math.abs(shown / own - 1), `${src}: ${shown} statt ${own}`).toBeLessThan(0.04);
+    }
+  }
   const twoFrames = (page: Page) =>
     page.evaluate(
       () =>
@@ -355,6 +370,7 @@ test.describe('Vorschaubild', () => {
       expect(overlaps(await boxOf(preview(page)), title), `Zeiger bei ${x}`).toBe(false);
     }
     await expect(preview(page).locator('img')).toHaveAttribute('src', /videoflix/);
+    await expectUncropped(page);
 
     const nearEdge = rowBox.x + rowBox.width - 20;
     await page.mouse.move(nearEdge, y);
@@ -427,6 +443,7 @@ test.describe('Vorschaubild', () => {
       const image = await boxOf(thumb);
       expect(image.x + image.width).toBeLessThanOrEqual((await boxOf(link.locator('h3'))).x);
     }
+    await expectUncropped(page);
     await expect(preview(page)).toBeHidden();
   });
 
@@ -456,6 +473,7 @@ test.describe('Vorschaubild', () => {
       await expect(image).toHaveAttribute('width', /^\d+$/);
       await expect(image).toHaveAttribute('height', /^\d+$/);
     }
+    await expectUncropped(page);
     await expect
       .poll(() =>
         images.evaluateAll((all) => all.every((image) => (image as HTMLImageElement).complete)),

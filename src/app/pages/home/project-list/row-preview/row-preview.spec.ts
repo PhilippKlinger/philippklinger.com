@@ -5,7 +5,7 @@ import { placePreview, RowPreview } from './row-preview';
 
 // A list at 1440 px: the title column ends at 416 px, the image is 22rem wide.
 const viewport = { width: 1440, height: 900 };
-const size = { width: 352, height: 220 };
+const size = { width: 352, height: 190 };
 const title = { left: 112, right: 416, top: 380, bottom: 420 };
 const preview = { src: 'images/projects/videoflix.webp', width: 640, height: 336 };
 

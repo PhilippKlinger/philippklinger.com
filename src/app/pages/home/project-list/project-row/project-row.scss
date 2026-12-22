@@ -60,11 +60,12 @@ $hover-fade: 0.15s ease;
   display: none;
 }
 
-// Fixed size before the image loads, so nothing moves when it arrives.
+// The proportions of the images, so nothing is cut off (also in row-preview.scss), and a fixed
+// size before the image loads, so nothing moves when it arrives.
 .thumb {
   grid-area: thumb;
   align-self: center;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 704 / 380;
   overflow: hidden;
   border: var(--border-width) solid var(--color-line-faint);
   border-radius: var(--radius-small);
@@ -265,10 +266,12 @@ h3 {
   pointer-events: auto;
 }
 
-// Fixed size before the image loads, as in the row.
+// Fixed size before the image loads, as in the row. Without "auto" the height attribute of the
+// image wins over the aspect ratio.
 .fold-image {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  height: auto;
+  aspect-ratio: 704 / 380;
   object-fit: cover;
   border: var(--border-width) solid var(--color-line-faint);
   border-radius: var(--radius-small);

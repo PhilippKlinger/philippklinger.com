@@ -17,7 +17,8 @@ $fade: 0.15s ease;
   z-index: 9;
   display: none;
   width: $follow-width;
-  aspect-ratio: 16 / 10;
+  // The proportions of the images, so nothing is cut off (also in project-row.scss).
+  aspect-ratio: 704 / 380;
   overflow: hidden;
   border: var(--border-width) solid var(--color-line);
   border-radius: var(--radius-small);
