@@ -15,8 +15,8 @@
         &ngsp;<span class="note">{{ notice }}</span>
       }
     </p>
-    @if (moving()) {
-      <!-- The control also stops the haze. A toggle keeps its name (WAI-ARIA APG). -->
+    @if (looping()) {
+      <!-- A toggle keeps its name (WAI-ARIA APG). -->
       <button
         class="pause"
         type="button"

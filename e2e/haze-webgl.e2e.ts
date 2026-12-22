@@ -7,7 +7,6 @@ import {
   paintHaze,
   visibleShare,
 } from './support/haze';
-import { countFrames, expectFramesRunning, expectNoFrames } from './support/motion';
 
 // The only tests with WebGL: a software GPU gives a real context even with
 // failIfMajorPerformanceCaveat. Reaching the "slow" state takes 120 frames, so about
@@ -247,39 +246,24 @@ test('[AK9] wird Bewegung abgeschaltet, bleibt das Standbild', async ({ page }, 
   expect(await backdropBrightness(page), 'das Standbild ist gezeichnet').toBeGreaterThan(15);
 });
 
-test('[WCAG 2.2.2] der Pause-Knopf des Hero hält auch den Haze an', async ({ page }, testInfo) => {
+// The control is there to read the pipeline in peace; the haze only follows "reduced motion".
+test('der Pause-Knopf hält nur die Pipeline an, der Haze läuft weiter', async ({
+  page,
+}, testInfo) => {
   desktopOnly(testInfo);
   await page.setViewportSize({ width: 600, height: 400 });
   await page.goto('/');
   await expect(haze(page)).toHaveAttribute('data-haze-state', 'running');
 
-  const pause = page.locator('.hero .pause');
-  await pause.click();
-  await waitForFrames(page, 2);
-  // The grain changes about 12 times a second, so 30 frames would show in the picture.
-  const still = await picture(page);
+  await page.locator('.hero .pause').click();
+  await expect(page.locator('.hero .pipe')).toHaveClass(/paused/);
+  // Without the content only the haze is left to change the picture.
+  await page.addStyleTag({ content: 'app-header, main, app-footer { display: none; }' });
+  const before = await picture(page);
+  // The grain alone changes several times in 30 frames.
   await waitForFrames(page, 30);
-  expect(still.equals(await picture(page)), 'keine Frames mehr').toBe(true);
+  expect(before.equals(await picture(page)), 'der Haze bewegt sich').toBe(false);
   await expectStillRunning(page, 'in der Pause');
-
-  await pause.click();
-  await waitForFrames(page, 30);
-  expect(still.equals(await picture(page)), 'läuft weiter').toBe(false);
-});
-
-test('[WCAG 2.2.2] in der Pause fragt der Haze keine Frames an', async ({ page }, testInfo) => {
-  desktopOnly(testInfo);
-  await countFrames(page);
-  await page.setViewportSize({ width: 600, height: 400 });
-  await page.goto('/');
-  await expect(haze(page)).toHaveAttribute('data-haze-state', 'running');
-
-  const pause = page.locator('.hero .pause');
-  await pause.click();
-  await expectNoFrames(page);
-  await pause.click();
-  await expectFramesRunning(page);
-  await expectStillRunning(page, 'nach der Pause');
 });
 
 // The grain once added the growing time to the pixel position. After a few minutes the GPU had no

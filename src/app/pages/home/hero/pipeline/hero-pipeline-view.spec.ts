@@ -1,7 +1,6 @@
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
-import { MotionPause } from '../../../../layout/motion-pause';
 import { DeliveryStatus } from '../../../../delivery/delivery-status';
 import { STATUS_SNAPSHOT } from '../../../../delivery/status-snapshot';
 import { deliveryTexts } from '../../../../../content/software-delivery';
@@ -159,9 +158,10 @@ describe('HeroPipelineView', () => {
       expect(host.querySelector('.pipe')?.classList.contains('loop')).toBe(true);
     });
 
-    it('does not loop without data', async () => {
+    it('does not loop without data and offers no control for it', async () => {
       const host = await moving(null);
       expect(host.querySelector('.pipe')?.classList.contains('loop')).toBe(false);
+      expect(host.querySelector('.pause')).toBeNull();
     });
 
     it('does not loop when the run starts nowhere', async () => {
@@ -180,6 +180,9 @@ describe('HeroPipelineView', () => {
       await TestBed.inject(ApplicationRef).whenStable();
       expect(pause.getAttribute('aria-label')).toBe('Animation pausieren');
       expect(pause.getAttribute('aria-pressed')).toBe('true');
+      pause.click();
+      await TestBed.inject(ApplicationRef).whenStable();
+      expect(pause.getAttribute('aria-pressed')).toBe('false');
     });
   });
 
@@ -187,16 +190,5 @@ describe('HeroPipelineView', () => {
     const host = render(null);
     const links = [...host.querySelectorAll('.value a')].map((link) => link.textContent);
     expect(links).toEqual(['Repository', 'Workflows', 'Attestation', 'SBOM']);
-  });
-});
-
-describe('MotionPause', () => {
-  it('toggles for everything that moves', () => {
-    const pause = TestBed.inject(MotionPause);
-    expect(pause.paused()).toBe(false);
-    pause.toggle();
-    expect(pause.paused()).toBe(true);
-    pause.toggle();
-    expect(pause.paused()).toBe(false);
   });
 });

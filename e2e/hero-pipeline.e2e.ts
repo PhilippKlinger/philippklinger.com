@@ -295,7 +295,9 @@ test.describe('Frames', () => {
   test('[H1] keine Daten: die Kette steht ohne Frames', async ({ page }) => {
     await page.route('**/status.json', (route) => route.fulfill({ status: 500, body: 'error' }));
     await page.goto('/');
-    await expect(pause(page)).toBeVisible();
+    // Wait for the failed refresh, so the state is the final one.
+    await expect(page.locator('app-project-list [role="status"]')).not.toBeEmpty();
+    await expect(pause(page), 'nichts anzuhalten').toHaveCount(0);
     await expectNoFrames(page);
   });
 
@@ -303,8 +305,8 @@ test.describe('Frames', () => {
     await openWith(page, (status) => {
       status.code.signals.repos[0].mergedPullRequests = null;
     });
-    await expect(pause(page)).toBeVisible();
     await expect(station(page).first().locator('.value')).toHaveText('—');
+    await expect(pause(page), 'nichts anzuhalten').toHaveCount(0);
     await expectNoFrames(page);
   });
 });
@@ -457,8 +459,10 @@ test.describe('Aufbau', () => {
         await arrived;
         await serve(route);
       });
+      const requested = page.waitForRequest('**/status.json');
       await page.goto('/');
-      await expect(pause(page)).toBeVisible();
+      // The page asks after hydration.
+      await requested;
       await page.evaluate(() => document.fonts.ready);
       const before = await titleHeight(page);
       release();
