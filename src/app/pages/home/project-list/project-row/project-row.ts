@@ -23,8 +23,8 @@ export interface RowContent {
 
 // The only external row is the reports row.
 const ctas = {
-  details: { text: 'Details ansehen', arrow: '→' },
-  external: { text: 'Alle Berichte ansehen', arrow: '↗' },
+  details: 'Details ansehen',
+  external: 'Alle Berichte ansehen',
 };
 // Label of the disclosure on phones (c).
 const foldLabel = 'Mehr';

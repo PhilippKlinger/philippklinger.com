@@ -132,7 +132,7 @@ test.describe('mit Maus', () => {
 
   test('[AK10] Berichtszeile hat ihren eigenen Text', async ({ page }) => {
     await hoverCenter(page, reportRow(page).locator('h3'));
-    await expectRingOn(page, 'Zum Blog ↗');
+    await expectRingOn(page, 'Zum Blog');
     await expectLabelFits(page);
   });
 
@@ -186,7 +186,7 @@ test.describe('mit Maus', () => {
     await expectNoFrames(page);
 
     await scrollUnderPointer(page, reportRow(page).locator('h3'), pointer);
-    await expectRingOn(page, 'Zum Blog ↗');
+    await expectRingOn(page, 'Zum Blog');
   });
 
   test('[AK10] Browser-Zurück unter dem ruhenden Zeiger: Ring aus, dann wieder an', async ({
@@ -202,7 +202,7 @@ test.describe('mit Maus', () => {
     await expectNoFrames(page);
 
     await hoverCenter(page, reportRow(page).locator('h3'));
-    await expectRingOn(page, 'Zum Blog ↗');
+    await expectRingOn(page, 'Zum Blog');
   });
 
   // Playwright's browser never restores from the back/forward cache, so only the event is real here.

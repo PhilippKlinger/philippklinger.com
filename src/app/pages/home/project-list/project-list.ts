@@ -27,7 +27,7 @@ function reportRow(): RowContent {
     external: true,
     preview: reportCard.preview,
     signal: { state: 'verified', status: reportCard.status, when: '' },
-    ring: 'Zum Blog ↗',
+    ring: 'Zum Blog',
   };
 }
 

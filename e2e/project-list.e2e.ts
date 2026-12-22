@@ -192,7 +192,7 @@ test.describe('Liste', () => {
     expect(reached).toEqual(expected.map((target) => ({ target, outline: true })));
   });
 
-  test('[L4] Maus: nur der Pfeil, der Text bleibt für Screenreader und kommt bei Fokus', async ({
+  test('[L4] Maus: kein CTA zu sehen, der Text bleibt für Screenreader und kommt bei Fokus', async ({
     page,
   }, testInfo) => {
     onlyIn(testInfo, 'desktop');
@@ -200,7 +200,6 @@ test.describe('Liste', () => {
     const first = links(page).first();
     const text = first.locator('.cta-text');
     expect((await text.boundingBox())!.width).toBeLessThanOrEqual(1);
-    await expect(first.locator('.arrow')).toBeVisible();
     const list = page.locator('#projekte');
     await expect(list.getByRole('link', { name: /Details ansehen/ })).toHaveCount(4);
     await expect(list.getByRole('link', { name: /Alle Berichte ansehen/ })).toHaveCount(1);
@@ -210,7 +209,7 @@ test.describe('Liste', () => {
     await expect.poll(async () => (await text.boundingBox())!.width).toBeGreaterThan(1);
   });
 
-  test('[L4] Touch: Pfeil mit Text', async ({ page }, testInfo) => {
+  test('[L4] Touch: Text ohne Pfeil', async ({ page }, testInfo) => {
     onlyIn(testInfo, 'mobile');
     await page.goto('/');
     for (const link of await links(page).all()) {
@@ -218,8 +217,8 @@ test.describe('Liste', () => {
       await expect(text).toBeVisible();
       expect((await text.boundingBox())!.width).toBeGreaterThan(1);
     }
-    await expect(links(page).first().locator('.cta')).toHaveText(/Details ansehen\s*→/);
-    await expect(links(page).last().locator('.cta')).toHaveText(/Alle Berichte ansehen\s*↗/);
+    await expect(links(page).first().locator('.cta')).toHaveText('Details ansehen');
+    await expect(links(page).last().locator('.cta')).toHaveText('Alle Berichte ansehen');
   });
 
   test('[L6] Kurzzeile höchstens zwei Zeilen, Technik eine Zeile', async ({ page }, testInfo) => {
@@ -652,7 +651,7 @@ test.describe('Handy: Details einklappbar', () => {
     await expect(folds(page)).toHaveCount(5);
     for (const item of await items(page).all()) {
       await expect(item.locator('details')).toBeHidden();
-      for (const part of ['.signal .state', 'h3', '.text', '.tech', '.cta']) {
+      for (const part of ['.signal .state', 'h3', '.text', '.tech']) {
         await expect(item.locator(`a.row ${part}`), part).toBeVisible();
       }
       // The row is the link alone, as before: the hidden disclosure takes no room.

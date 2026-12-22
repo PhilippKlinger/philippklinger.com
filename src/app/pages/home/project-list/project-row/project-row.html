@@ -23,8 +23,7 @@
   <p class="text">{{ row().summary }}</p>
   <p class="tech"><ng-container [ngTemplateOutlet]="tools" /></p>
   <span class="cta">
-    <span class="cta-text">{{ cta().text }}</span>
-    <span class="arrow" aria-hidden="true">{{ cta().arrow }}</span>
+    <span class="cta-text">{{ cta() }}</span>
   </span>
 </a>
 <!-- Phones only (c): image, text and tech behind "Details". Beside the link, a disclosure inside

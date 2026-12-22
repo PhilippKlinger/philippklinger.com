@@ -33,7 +33,7 @@ describe('ProjectList', () => {
     );
   });
 
-  it('marks only the reports row as external, with the ring "Zum Blog ↗"', () => {
+  it('marks only the reports row as external, with the ring "Zum Blog"', () => {
     const rows = renderRows();
     expect(rows.map((row) => row.getAttribute('target'))).toEqual([
       ...projects.map(() => null),
@@ -41,7 +41,7 @@ describe('ProjectList', () => {
     ]);
     const reports = rows.at(-1)!;
     expect(reports.getAttribute('href')).toBe(reportCard.cta.url);
-    expect(reports.getAttribute('data-cursor')).toBe('Zum Blog ↗');
+    expect(reports.getAttribute('data-cursor')).toBe('Zum Blog');
   });
 
   describe('preview', () => {
