@@ -2,9 +2,10 @@ const RESOLUTION = 0.6;
 export const FRAME_SAMPLES = 120;
 const SLOW_FRAME_MS = 40;
 const LONGEST_FRAME_MS = 1000;
-// The haze is dense here and on the stretch around it, measured on the shader at all page widths.
-const DENSE_TIME_MS = 250_000;
-const TIME_SWING_MS = 45_000;
+// On the stretch around this time the haze covers about half of the page, measured on the shader at
+// all page widths. Denser stretches leave no dark, calm ground behind the text.
+const DENSE_TIME_MS = 210_000;
+const TIME_SWING_MS = 30_000;
 const FULL_ENERGY_PX = 400;
 const ENERGY_LEFT_PER_FRAME = 0.94;
 const MS_PER_FRAME_AT_60_HZ = 1000 / 60;

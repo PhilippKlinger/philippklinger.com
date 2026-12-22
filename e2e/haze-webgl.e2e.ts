@@ -279,7 +279,7 @@ test('die Körnung bleibt gleichmäßig, auch wenn der Tab lange offen ist', asy
   }
 });
 
-// It once showed on 4 to 31 % of the page in this time, now on 54 % and more.
+// It once showed on 4 to 31 % of the page in this time and faded in an open tab, now on about half.
 test('der Haze ist vom ersten Bild an zu sehen, auch nach einem Tag', async ({
   page,
 }, testInfo) => {

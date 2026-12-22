@@ -54,17 +54,17 @@ describe('hazeTime', () => {
   const HOUR = 3_600_000;
 
   it('starts at the dense place, also for the still picture', () => {
-    expect(hazeTime(0)).toBe(250_000);
+    expect(hazeTime(0)).toBe(210_000);
   });
 
   it('runs at the pace of the clock after loading', () => {
-    expect(hazeTime(10_000) - hazeTime(9_000)).toBeCloseTo(1000, -2);
+    expect(hazeTime(1_000) - hazeTime(0)).toBeCloseTo(1000, -2);
   });
 
   it('never leaves the measured stretch, however long the tab stays open', () => {
     for (let now = 0; now < 72 * HOUR; now += 7_000) {
-      expect(hazeTime(now)).toBeGreaterThanOrEqual(205_000);
-      expect(hazeTime(now)).toBeLessThanOrEqual(295_000);
+      expect(hazeTime(now)).toBeGreaterThanOrEqual(180_000);
+      expect(hazeTime(now)).toBeLessThanOrEqual(240_000);
     }
   });
 
