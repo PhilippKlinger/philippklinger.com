@@ -257,8 +257,9 @@ test('der Pause-Knopf hält nur die Pipeline an, der Haze läuft weiter', async 
 
   await page.locator('.hero .pause').click();
   await expect(page.locator('.hero .pipe')).toHaveClass(/paused/);
-  // Without the content only the haze is left to change the picture.
-  await page.addStyleTag({ content: 'app-header, main, app-footer { display: none; }' });
+  // Without the content only the haze is left to change the picture. Not "display: none": the
+  // footer sets its own display, so it would stay and cover the small window.
+  await page.addStyleTag({ content: 'app-header, main, app-footer { visibility: hidden; }' });
   const before = await picture(page);
   // The grain alone changes several times in 30 frames.
   await waitForFrames(page, 30);
