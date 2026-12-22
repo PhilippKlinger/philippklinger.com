@@ -7,6 +7,14 @@
   box-sizing: border-box;
 }
 
+// A large monitor shows the page at the proportions of a usual one instead of small in the middle.
+// In percent, so the text size set in the browser still counts.
+html {
+  @media (min-width: 2400px) and (min-height: 1200px) {
+    font-size: 125%;
+  }
+}
+
 body {
   margin: 0;
   background: var(--color-bg);

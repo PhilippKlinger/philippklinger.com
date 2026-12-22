@@ -162,6 +162,12 @@ test.describe('Abschnittshöhe (S4)', () => {
 
 test.describe('Nach oben (FB-02)', () => {
   const button = (page: Page) => page.getByRole('button', { name: 'Nach oben' });
+  // On a phone the button waits for a move upwards.
+  const scrollUpALittle = (page: Page) =>
+    page.evaluate(async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      window.scrollBy(0, -8);
+    });
 
   test('[FB-02] Button fehlt, solange der Hero im Bild ist', async ({ page }) => {
     // Present in the page, so the check below cannot pass on a missing button.
@@ -174,14 +180,26 @@ test.describe('Nach oben (FB-02)', () => {
     await page.locator('#ueber-mich').scrollIntoViewIfNeeded();
     await page.evaluate(() => {
       const hero = document.querySelector('.hero')!;
-      window.scrollTo(0, hero.getBoundingClientRect().bottom + window.scrollY + 1);
+      window.scrollTo(0, hero.getBoundingClientRect().bottom + window.scrollY + 20);
     });
+    if (isMobile(page)) await scrollUpALittle(page);
     await expect(button(page)).toBeVisible();
     await expect(button(page)).toBeInViewport({ ratio: 1 });
   });
 
+  test('[FB-02] mobil beim Weiterlesen verborgen, beim Hochscrollen da', async ({ page }) => {
+    test.skip(!isMobile(page), 'nur mobil liegt er auf den Links der Projektliste');
+    await page.evaluate(() => document.querySelector('#projekte')!.scrollIntoView());
+    // Longer than the rest after which it would come back.
+    await page.waitForTimeout(900);
+    await expect(button(page)).toBeHidden();
+    await scrollUpALittle(page);
+    await expect(button(page)).toBeVisible();
+  });
+
   test('[FB-02] Klick bringt an den Seitenanfang und setzt den Fokus dorthin', async ({ page }) => {
     await page.locator('#kontakt').scrollIntoViewIfNeeded();
+    if (isMobile(page)) await scrollUpALittle(page);
     await button(page).click();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await expect(page.locator('#main')).toBeFocused();
@@ -191,6 +209,7 @@ test.describe('Nach oben (FB-02)', () => {
   test('[FB-02] Bei reduzierter Bewegung springt die Seite sofort nach oben', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.locator('#kontakt').scrollIntoViewIfNeeded();
+    if (isMobile(page)) await scrollUpALittle(page);
     await button(page).click();
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
@@ -210,6 +229,7 @@ test.describe('Nach oben (FB-02)', () => {
   // S11 (13.11.): the button sits in the corner and only shows while the reader rests.
   test('[S11] sitzt in der Ecke: höchstens 16 px Abstand rechts und unten', async ({ page }) => {
     await page.locator('#skills').scrollIntoViewIfNeeded();
+    if (isMobile(page)) await scrollUpALittle(page);
     await expect(button(page)).toBeVisible();
     const box = (await button(page).boundingBox())!;
     const view = page.viewportSize()!;
@@ -218,10 +238,11 @@ test.describe('Nach oben (FB-02)', () => {
   });
 
   test('[S11] verschwindet beim Scrollen und kommt nach der Pause zurück', async ({ page }) => {
-    await page.locator('#skills').scrollIntoViewIfNeeded();
+    await page.locator('#projekte').scrollIntoViewIfNeeded();
+    if (isMobile(page)) await scrollUpALittle(page);
     await expect(button(page)).toBeVisible();
     for (let step = 0; step < 6; step++) {
-      await page.evaluate(() => window.scrollBy(0, 40));
+      await page.evaluate(() => window.scrollBy(0, -40));
       await page.waitForTimeout(50);
     }
     await expect(button(page)).toBeHidden();

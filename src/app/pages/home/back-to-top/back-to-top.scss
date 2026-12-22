@@ -1,3 +1,5 @@
+@use 'breakpoints' as bp;
+
 // Sticky at the end of the start page: it rides along at the bottom of the viewport and
 // stops above the footer instead of covering its links. The row itself lets clicks through.
 // A small fixed gap keeps it in the corner on every width, not at the page gutter (S11).
@@ -35,6 +37,13 @@
   &.shown:not(.scrolling) {
     visibility: visible;
     opacity: 1;
+  }
+
+  @include bp.until(tablet) {
+    &.reading-on.shown:not(.scrolling) {
+      visibility: hidden;
+      opacity: 0;
+    }
   }
 
   @media (hover: hover) {

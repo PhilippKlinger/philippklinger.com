@@ -10,7 +10,7 @@
 
 .about {
   display: grid;
-  gap: var(--space-lg);
+  gap: var(--space-md);
   align-items: start;
 }
 
@@ -23,8 +23,10 @@
 .portrait {
   width: 100%;
   height: auto;
-  aspect-ratio: 1;
+  // Flatter on a phone, so the text begins on the first screen of the section.
+  aspect-ratio: 4 / 3;
   object-fit: cover;
+  object-position: 50% 15%;
   border-radius: var(--radius-card);
   filter: grayscale(1);
   transition: filter 0.3s ease;
@@ -139,18 +141,32 @@ li:last-child .node {
 }
 
 @include bp.from(tablet) {
+  // The text is long, so it takes most of the width and the portrait stands at its top.
   .about {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--space-xl);
-    align-items: center;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-xl);
+  }
+
+  // Beside the heading and the text.
+  .portrait-media {
+    grid-area: 1 / 1 / span 2;
+  }
+
+  .portrait {
+    aspect-ratio: 1;
+    object-position: 50% 50%;
   }
 }
 
 @include bp.from(pipeline) {
-  // The portrait as tall as the text block. Taken out of the flow, so the text alone sets the
+  // The portrait as tall as heading and text. Taken out of the flow, so the text alone sets the
   // height of the row.
   .about {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto;
     align-content: center;
+    align-items: center;
   }
 
   .portrait-media {

@@ -91,13 +91,17 @@ test('[S6] Werkzeuge stehen als ruhige Liste: gleich hoch, bündig, ohne Pille',
 }) => {
   const cards = await page.locator('#skills .card').evaluateAll((all) =>
     all.map((card) => {
-      const list = card.querySelector('.tools')!.getBoundingClientRect();
+      const tools = card.querySelector('.tools')!;
+      const list = tools.getBoundingClientRect();
+      const columns = getComputedStyle(tools).gridTemplateColumns.split(' ').length;
       return [...card.querySelectorAll('.tools li')].map((li) => {
         const box = li.getBoundingClientRect();
         const style = getComputedStyle(li);
         return {
           text: li.textContent?.trim(),
+          columns,
           height: box.height,
+          cutOff: list.top - box.top,
           indent: box.left - list.left,
           width: list.width - box.width,
           radius: parseFloat(style.borderTopLeftRadius),
@@ -110,13 +114,19 @@ test('[S6] Werkzeuge stehen als ruhige Liste: gleich hoch, bündig, ohne Pille',
   for (const tools of cards) {
     const heights = tools.map((tool) => tool.height);
     expect(Math.max(...heights) - Math.min(...heights), heights.join(', ')).toBeLessThanOrEqual(1);
-    expect(tools[0].top, `erste Zeile „${tools[0].text}“ mit Linie`).toBe(0);
     for (const [index, tool] of tools.entries()) {
-      expect(tool.indent, `„${tool.text}“ nicht bündig`).toBeLessThanOrEqual(1);
-      expect(tool.width, `„${tool.text}“ nicht über die ganze Breite`).toBeLessThanOrEqual(1);
+      // Cards over the whole width show their tools in columns.
+      const firstOfRow = index % tool.columns === 0;
+      if (firstOfRow) expect(tool.indent, `„${tool.text}“ nicht bündig`).toBeLessThanOrEqual(1);
+      if (tool.columns === 1) {
+        expect(tool.width, `„${tool.text}“ nicht über die ganze Breite`).toBeLessThanOrEqual(1);
+      }
+      if (index < tool.columns) {
+        expect(tool.cutOff, `Linie über „${tool.text}“ ist zu sehen`).toBeGreaterThanOrEqual(1);
+      }
       expect(tool.radius, `„${tool.text}“ ist eine Pille`).toBe(0);
       expect(tool.sides, `„${tool.text}“ hat einen Rahmen`).toEqual(['none', 'none', 'none']);
-      if (index > 0) expect(tool.top, `„${tool.text}“ ohne Trennlinie`).toBe(1);
+      expect(tool.top, `„${tool.text}“ ohne Trennlinie`).toBe(1);
     }
   }
 });
@@ -124,12 +134,30 @@ test('[S6] Werkzeuge stehen als ruhige Liste: gleich hoch, bündig, ohne Pille',
 test('[S6] nebeneinanderstehende Karten beginnen ihre Werkzeuge auf gleicher Höhe', async ({
   page,
 }) => {
-  test.skip(width(page) < 1440, 'Karten stehen erst ab Desktop nebeneinander');
-  const tops = await page
-    .locator('#skills .tools')
-    .evaluateAll((lists) => lists.map((list) => list.getBoundingClientRect().top));
-  expect(tops).toHaveLength(focusAreas.length);
-  expect(Math.max(...tops) - Math.min(...tops), tops.join(', ')).toBeLessThanOrEqual(1);
+  test.skip(width(page) < 1440, 'die Breiten stellt der Test selbst ein');
+  for (const size of [1100, 1280, width(page)]) {
+    await page.setViewportSize({ width: size, height: page.viewportSize()!.height });
+    const tops = await page
+      .locator('#skills .tools')
+      .evaluateAll((lists) => lists.map((list) => list.getBoundingClientRect().top));
+    expect(tops).toHaveLength(focusAreas.length);
+    const spread = Math.max(...tops) - Math.min(...tops);
+    expect(spread, `${size} px: ${tops.join(', ')}`).toBeLessThanOrEqual(1);
+  }
+});
+
+test('[Design] am Tablet stehen die Werkzeuge in Spalten statt in einer langen Liste', async ({
+  page,
+}) => {
+  test.skip(width(page) !== 768, 'nur Karten über die ganze Breite');
+  for (const card of await page.locator('#skills .card').all()) {
+    const [first, second] = [
+      (await card.locator('.tools li').nth(0).boundingBox())!,
+      (await card.locator('.tools li').nth(1).boundingBox())!,
+    ];
+    expect(second.y).toBe(first.y);
+    expect(second.x).toBeGreaterThan(first.x + first.width);
+  }
 });
 
 test('[Design] ab Desktop steht der Inhalt senkrecht mittig im Abschnitt', async ({ page }) => {

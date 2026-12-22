@@ -3,7 +3,7 @@
 
 .project {
   // Room above the blocks of the page and above its last line; both grow with the width.
-  --block-gap: clamp(4rem, 7vw, 6rem);
+  --block-gap: clamp(3.5rem, 7vw, 6rem);
   --end-gap: clamp(3rem, 5vw, 4rem);
 }
 
@@ -32,12 +32,13 @@ h1 {
   margin-top: var(--space-md);
 }
 
+// Below each other on a phone, where they would wrap at a different place on every page.
 .links {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-xs) var(--space-md);
-  margin: var(--space-lg) 0 0;
+  margin: var(--space-md) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -100,7 +101,7 @@ app-delivery-chain,
 .row {
   display: grid;
   gap: var(--space-xs) var(--space-xl);
-  padding-block: var(--space-lg);
+  padding-block: var(--space-md);
   border-top: var(--border-width) solid var(--color-line-faint);
 }
 
@@ -115,6 +116,18 @@ app-delivery-chain,
 
   a {
     @include patterns.text-link;
+  }
+}
+
+@include bp.from(tablet) {
+  .links {
+    flex-flow: row wrap;
+    align-items: center;
+    margin-top: var(--space-lg);
+  }
+
+  .row {
+    padding-block: var(--space-lg);
   }
 }
 

@@ -14,7 +14,9 @@ const REST_MS = 600;
 
 /**
  * Floating button back to the top of the start page. Shown once the hero is out of view and
- * only while the reader rests, so it never covers content during scrolling (S11).
+ * only while the reader rests, so it never covers content during scrolling (S11). On a phone it
+ * waits for a move upwards or the end of the page: before, it would lie on the links of the
+ * project list.
  */
 @Component({
   selector: 'app-back-to-top',
@@ -27,6 +29,7 @@ export class BackToTop {
   private readonly button = viewChild.required<ElementRef<HTMLButtonElement>>('button');
   protected readonly shown = signal(false);
   private restTimer = 0;
+  private lastY = 0;
 
   constructor() {
     afterNextRender(() => {
@@ -63,6 +66,9 @@ export class BackToTop {
   private onScroll(): void {
     const classes = this.button().nativeElement.classList;
     classes.add('scrolling');
+    const atEnd = Math.ceil(scrollY + innerHeight) >= this.document.documentElement.scrollHeight;
+    classes.toggle('reading-on', scrollY > this.lastY && !atEnd);
+    this.lastY = scrollY;
     clearTimeout(this.restTimer);
     this.restTimer = window.setTimeout(() => classes.remove('scrolling'), REST_MS);
   }

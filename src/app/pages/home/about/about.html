@@ -1,4 +1,6 @@
 <section id="ueber-mich" class="section about" tabindex="-1" aria-labelledby="about-title">
+  <h2 id="about-title" i18n>Über mich</h2>
+
   <div class="portrait-media">
     <img
       class="portrait"
@@ -12,7 +14,6 @@
   </div>
 
   <div class="body">
-    <h2 id="about-title" i18n>Über mich</h2>
     <p class="motto">{{ about.motto }}</p>
     <!-- Prerendered fully drawn; after hydration the line only waits when it is still below. -->
     <div #path class="path" [attr.data-line]="line()">
