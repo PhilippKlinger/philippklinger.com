@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { NEW_TAB_HINT_ID } from '../../../../external-link';
 import { ProjectRow, RowContent } from './project-row';
 
 const projectRow: RowContent = {
@@ -15,11 +16,11 @@ const projectRow: RowContent = {
 const reportRow: RowContent = {
   ...projectRow,
   slug: 'projektberichte',
-  title: 'Security, Linux und Container',
+  title: 'DevSecOps',
   href: 'https://philippklinger.github.io/my-dso-blog/docs/projects',
   external: true,
   signal: { state: 'verified', status: '4 Berichte', when: '' },
-  ring: 'Zum Blog ↗',
+  ring: 'Zum Blog',
 };
 
 function render(row: RowContent): HTMLElement {
@@ -47,14 +48,27 @@ describe('ProjectRow', () => {
     );
   });
 
+  // The tech line may wrap behind "Mehr", then the dot has to stay at the end of its line.
+  it('keeps each dot of the tech line with the tool before it', () => {
+    for (const line of ['.tech', '.fold-tech']) {
+      const tools = render(projectRow).querySelectorAll(`${line} .tool`);
+      expect([...tools].map((tool) => tool.textContent)).toEqual([
+        'Docker Compose ·',
+        'Caddy ·',
+        'Uptime Kuma ·',
+        'GitHub Actions',
+      ]);
+    }
+  });
+
   it('opens the reports row in a new tab', () => {
     const link = render(reportRow).querySelector('a')!;
     expect(link.getAttribute('href')).toBe(reportRow.href);
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener');
-    expect(link.getAttribute('data-cursor')).toBe('Zum Blog ↗');
-    expect(link.querySelector('.cta-text')?.textContent).toBe('Alle Berichte ansehen');
-    expect(link.querySelector('.arrow')?.textContent).toBe('↗');
+    expect(link.getAttribute('data-cursor')).toBe('Zum Blog');
+    expect(link.getAttribute('aria-describedby')).toBe(NEW_TAB_HINT_ID);
+    expect(link.querySelector('.cta')?.textContent).toBe('Alle Berichte ansehen');
     expect(link.querySelector('.signal-when')).toBeNull();
   });
 
@@ -106,8 +120,12 @@ describe('ProjectRow', () => {
     const text = link.querySelector('.cta-text')!;
     expect(text.textContent).toBe('Details ansehen');
     expect(text.closest('[aria-hidden="true"]')).toBeNull();
-    expect(link.querySelector('.arrow')?.getAttribute('aria-hidden')).toBe('true');
-    expect(link.querySelector('.arrow')?.textContent).toBe('→');
     expect(link.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('shows no arrows', () => {
+    for (const row of [projectRow, reportRow]) {
+      expect(render(row).querySelector('a')!.textContent).not.toMatch(/[→↗]/);
+    }
   });
 });

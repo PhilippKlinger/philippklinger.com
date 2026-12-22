@@ -67,6 +67,28 @@ test('[FB-06] unter 1100 px: Knoten untereinander, Titel rechts daneben', async 
   expect(overflow, 'kein waagrechtes Scrollen').toBe(0);
 });
 
+test('[Design] ab 1100 px ist das Porträt so hoch wie der Textblock, darunter ein Quadrat', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const { width: own, height } = page.viewportSize()!;
+  for (const size of own < ACROSS ? [own, 1099] : [own, 1100]) {
+    await page.setViewportSize({ width: size, height });
+    const portrait = (await page.locator('#ueber-mich .portrait').boundingBox())!;
+    const body = (await page.locator('#ueber-mich .body').boundingBox())!;
+    const target = size < ACROSS ? portrait.width : body.height;
+    expect(Math.abs(portrait.height - target), `Höhe bei ${size} px`).toBeLessThanOrEqual(1);
+    if (size < ACROSS) continue;
+    expect(Math.abs(portrait.y - body.y), `Oberkante bei ${size} px`).toBeLessThanOrEqual(1);
+  }
+});
+
+test('[Lesbarkeit] der Fließtext hat auf jeder Breite 18 px', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#ueber-mich .text')).toHaveCSS('font-size', '18px');
+});
+
 test('[FB-06] die Linie füllt sich einmal, wenn der Weg ins Bild kommt, ohne Layout-Sprung', async ({
   page,
 }, testInfo) => {

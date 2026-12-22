@@ -131,3 +131,21 @@ test('[S6] nebeneinanderstehende Karten beginnen ihre Werkzeuge auf gleicher Hö
   expect(tops).toHaveLength(focusAreas.length);
   expect(Math.max(...tops) - Math.min(...tops), tops.join(', ')).toBeLessThanOrEqual(1);
 });
+
+test('[Design] ab Desktop steht der Inhalt senkrecht mittig im Abschnitt', async ({ page }) => {
+  test.skip(width(page) < 1440, 'darunter füllt der Inhalt den Abschnitt');
+  // Without the fade of the section, which holds its content lower until it comes into view.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await page.evaluate(() => document.fonts.ready);
+  const { above, below } = await page.locator('#skills').evaluate((section) => {
+    const box = section.getBoundingClientRect();
+    const padding = parseFloat(getComputedStyle(section).paddingTop);
+    return {
+      above: section.querySelector('h2')!.getBoundingClientRect().top - box.top - padding,
+      below: box.bottom - section.querySelector('.areas')!.getBoundingClientRect().bottom,
+    };
+  });
+  expect(above, 'freier Platz').toBeGreaterThan(0);
+  expect(Math.abs(above - below), `oben ${above}, unten ${below}`).toBeLessThanOrEqual(1);
+});

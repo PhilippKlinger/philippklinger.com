@@ -1,6 +1,8 @@
 .state {
   display: inline-flex;
-  align-items: center;
+  // The word sets the baseline. Centred, the icon would, and the badge would sit too high beside
+  // other text.
+  align-items: baseline;
   gap: calc(var(--space-xs) * 0.75);
   font-family: var(--font-code);
   font-size: var(--text-sm);
@@ -8,6 +10,7 @@
 
   svg {
     flex: none;
+    align-self: center;
     width: var(--space-sm);
     height: var(--space-sm);
   }

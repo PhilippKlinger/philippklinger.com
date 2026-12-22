@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { projects } from '../src/content/projects';
+import { contrast } from './support/colour';
 import { revealSections } from './support/motion';
 
 declare global {
@@ -37,13 +38,7 @@ type Change = (document: StatusFile) => void;
 const reportBase = 'https://philippklinger.github.io/my-dso-blog/docs/projects/';
 const failedNotice = 'Der aktuelle Stand ist gerade nicht abrufbar.';
 const staleNotice = 'Dieser Stand ist älter als einen Tag.';
-const titles = [
-  'Videoflix',
-  'Neuro Check-in',
-  'VPS-Plattform',
-  'Buildorder',
-  'Security, Linux und Container',
-];
+const titles = ['Videoflix', 'Neuro Check-in', 'VPS-Plattform', 'Buildorder', 'DevSecOps'];
 const hrefs = [
   '/projekte/videoflix/',
   '/projekte/neuro-check-in/',
@@ -197,7 +192,7 @@ test.describe('Liste', () => {
     expect(reached).toEqual(expected.map((target) => ({ target, outline: true })));
   });
 
-  test('[L4] Maus: nur der Pfeil, der Text bleibt für Screenreader und kommt bei Fokus', async ({
+  test('[L4] Maus: kein CTA zu sehen, der Text bleibt für Screenreader und kommt bei Fokus', async ({
     page,
   }, testInfo) => {
     onlyIn(testInfo, 'desktop');
@@ -205,7 +200,6 @@ test.describe('Liste', () => {
     const first = links(page).first();
     const text = first.locator('.cta-text');
     expect((await text.boundingBox())!.width).toBeLessThanOrEqual(1);
-    await expect(first.locator('.arrow')).toBeVisible();
     const list = page.locator('#projekte');
     await expect(list.getByRole('link', { name: /Details ansehen/ })).toHaveCount(4);
     await expect(list.getByRole('link', { name: /Alle Berichte ansehen/ })).toHaveCount(1);
@@ -215,7 +209,7 @@ test.describe('Liste', () => {
     await expect.poll(async () => (await text.boundingBox())!.width).toBeGreaterThan(1);
   });
 
-  test('[L4] Touch: Pfeil mit Text', async ({ page }, testInfo) => {
+  test('[L4] Touch: Text ohne Pfeil', async ({ page }, testInfo) => {
     onlyIn(testInfo, 'mobile');
     await page.goto('/');
     for (const link of await links(page).all()) {
@@ -223,8 +217,8 @@ test.describe('Liste', () => {
       await expect(text).toBeVisible();
       expect((await text.boundingBox())!.width).toBeGreaterThan(1);
     }
-    await expect(links(page).first().locator('.cta')).toHaveText(/Details ansehen\s*→/);
-    await expect(links(page).last().locator('.cta')).toHaveText(/Alle Berichte ansehen\s*↗/);
+    await expect(links(page).first().locator('.cta')).toHaveText('Details ansehen');
+    await expect(links(page).last().locator('.cta')).toHaveText('Alle Berichte ansehen');
   });
 
   test('[L6] Kurzzeile höchstens zwei Zeilen, Technik eine Zeile', async ({ page }, testInfo) => {
@@ -240,11 +234,48 @@ test.describe('Liste', () => {
     expect(overflow, 'bei 320 px breiter als der Viewport').toBeLessThanOrEqual(0);
   });
 
+  test('[Design] Technik in Akzentfarbe, Punkte gedämpft, beide lesbar auf dem hellsten Haze', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    // The highest value the haze shader can reach, as in contrast.e2e.ts.
+    const brightestHaze = 'rgb(31, 82, 72)';
+    for (const line of ['.tech', '.fold-tech']) {
+      const tool = items(page).first().locator(`${line} .tool`).first();
+      const dot = tool.locator('.dot');
+      await expect(tool).toHaveCSS('color', 'rgb(61, 207, 182)');
+      await expect(tool).toHaveCSS('font-weight', '500');
+      await expect(tool).toHaveCSS('border-top-style', 'none');
+      await expect(dot).toHaveCSS('color', 'rgb(198, 198, 198)');
+      for (const part of [tool, dot]) {
+        const color = await part.evaluate((el) => getComputedStyle(el).color);
+        expect(contrast(color, brightestHaze), line).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   test('[L9] mobil höchstens zwei Bildschirme', async ({ page }, testInfo) => {
     onlyIn(testInfo, 'mobile');
     await openList(page);
     const { height } = (await page.locator('#projekte').boundingBox())!;
     expect(height).toBeLessThanOrEqual(2 * 844);
+  });
+
+  test('[Design] Status und Zusatz stehen auf einer Schriftlinie', async ({ page }) => {
+    await serveStatus(page);
+    await openList(page);
+    await expect(signal(page, 'Buildorder')).toHaveText('CI grün');
+    const tops = await row(page, 'Buildorder')
+      .locator('.signal')
+      .evaluate((line) => {
+        const top = (selector: string) => {
+          const range = document.createRange();
+          range.selectNodeContents(line.querySelector(selector)!.lastChild!);
+          return range.getBoundingClientRect().top;
+        };
+        return [top('.state'), top('.signal-when')];
+      });
+    expect(Math.abs(tops[0] - tops[1]), tops.join(', ')).toBeLessThan(0.5);
   });
 
   test('[L3] Statuszeile folgt den Daten, Berichte zählen ihre Liste', async ({ page }) => {
@@ -260,7 +291,7 @@ test.describe('Liste', () => {
     );
     await expect(signal(page, 'Buildorder')).toHaveText('CI grün');
     await expect(row(page, 'Buildorder').locator('.signal-when')).toHaveText('zuletzt 10.11.');
-    await expect(signal(page, 'Security, Linux und Container')).toHaveText('Blog');
+    await expect(signal(page, 'DevSecOps')).toHaveText('Blog');
   });
 
   test('[Spec 11] Browser-Zurück stellt die Scroll-Position der Startseite wieder her', async ({
@@ -301,6 +332,21 @@ test.describe('Vorschaubild', () => {
   const boxOf = async (locator: Locator): Promise<Box> => (await locator.boundingBox())!;
   const overlaps = (a: Box, b: Box) =>
     a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  /** Every visible image of the list in its own proportions, so nothing is cut off. */
+  async function expectUncropped(page: Page): Promise<void> {
+    const images = await page.locator('#projekte img:visible').evaluateAll((all) =>
+      all.map((image) => {
+        const { width, height } = image.getBoundingClientRect();
+        const own = Number(image.getAttribute('width')) / Number(image.getAttribute('height'));
+        return { src: image.getAttribute('src'), shown: width / height, own };
+      }),
+    );
+    expect(images.length).toBeGreaterThan(0);
+    for (const { src, shown, own } of images) {
+      // One frame for all: the images differ by up to 2 %, the border takes a little as well.
+      expect(Math.abs(shown / own - 1), `${src}: ${shown} statt ${own}`).toBeLessThan(0.04);
+    }
+  }
   const twoFrames = (page: Page) =>
     page.evaluate(
       () =>
@@ -344,6 +390,7 @@ test.describe('Vorschaubild', () => {
       expect(overlaps(await boxOf(preview(page)), title), `Zeiger bei ${x}`).toBe(false);
     }
     await expect(preview(page).locator('img')).toHaveAttribute('src', /videoflix/);
+    await expectUncropped(page);
 
     const nearEdge = rowBox.x + rowBox.width - 20;
     await page.mouse.move(nearEdge, y);
@@ -416,6 +463,7 @@ test.describe('Vorschaubild', () => {
       const image = await boxOf(thumb);
       expect(image.x + image.width).toBeLessThanOrEqual((await boxOf(link.locator('h3'))).x);
     }
+    await expectUncropped(page);
     await expect(preview(page)).toBeHidden();
   });
 
@@ -445,6 +493,7 @@ test.describe('Vorschaubild', () => {
       await expect(image).toHaveAttribute('width', /^\d+$/);
       await expect(image).toHaveAttribute('height', /^\d+$/);
     }
+    await expectUncropped(page);
     await expect
       .poll(() =>
         images.evaluateAll((all) => all.every((image) => (image as HTMLImageElement).complete)),
@@ -514,6 +563,19 @@ test.describe('Handy: Details einklappbar', () => {
     }
   });
 
+  test('[c] im schmalen Fenster mit Maus steht „Mehr“ unter dem Titel', async ({
+    page,
+  }, testInfo) => {
+    onlyIn(testInfo, 'desktop');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openList(page);
+    for (const item of await items(page).all()) {
+      const title = (await item.locator('h3').boundingBox())!;
+      const summary = (await item.locator('summary').boundingBox())!;
+      expect(summary.y).toBeGreaterThanOrEqual(title.y + title.height);
+    }
+  });
+
   test('[c] Tippen auf den Link öffnet das Projekt, nicht „Mehr“', async ({ page }, testInfo) => {
     onlyIn(testInfo, 'mobile');
     await openList(page);
@@ -569,6 +631,26 @@ test.describe('Handy: Details einklappbar', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('[Design] offen: keine Zeile der Technik beginnt mit einem Punkt', async ({
+    page,
+  }, testInfo) => {
+    onlyIn(testInfo, 'mobile');
+    await openList(page);
+    for (const summary of await folds(page).locator('summary').all()) await summary.click();
+    for (const width of [390, 360, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      const starts = await page.locator('#projekte .fold-tech').evaluateAll((lines) =>
+        lines.map((line) => {
+          const left = line.getBoundingClientRect().left;
+          return [...line.querySelectorAll('.dot')].filter(
+            (dot) => dot.getBoundingClientRect().left - left < 1,
+          ).length;
+        }),
+      );
+      expect(starts, `bei ${width} px`).toEqual(starts.map(() => 0));
+    }
+  });
+
   test('[c] die Liste ist auf dem Handy deutlich kürzer', async ({ page }, testInfo) => {
     onlyIn(testInfo, 'mobile');
     await openList(page);
@@ -582,7 +664,7 @@ test.describe('Handy: Details einklappbar', () => {
     await expect(folds(page)).toHaveCount(5);
     for (const item of await items(page).all()) {
       await expect(item.locator('details')).toBeHidden();
-      for (const part of ['.signal .state', 'h3', '.text', '.tech', '.cta']) {
+      for (const part of ['.signal .state', 'h3', '.text', '.tech']) {
         await expect(item.locator(`a.row ${part}`), part).toBeVisible();
       }
       // The row is the link alone, as before: the hidden disclosure takes no room.

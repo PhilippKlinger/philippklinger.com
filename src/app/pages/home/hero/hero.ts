@@ -11,6 +11,6 @@ import { HeroPipelineView } from './pipeline/hero-pipeline-view';
 })
 export class Hero {
   protected readonly profile = profile;
-  // One line on wide screens; on a phone each part gets its own, without a dot at the line end.
+  // One line on wide screens; below, each part gets its own, without a dot at the line end.
   protected readonly roleParts = profile.role.split(' · ');
 }

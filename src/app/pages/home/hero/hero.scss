@@ -47,6 +47,8 @@
   // measure of the legal pages, and would set the claim in much longer lines.
   --claim-width: 38rem;
   max-width: var(--claim-width);
+  // Even line lengths, so no single word is left alone in the last line.
+  text-wrap: balance;
   margin-top: var(--space-md);
   font-size: var(--text-lg);
   color: var(--color-text-muted);
@@ -96,7 +98,10 @@
   .intro {
     padding-block: var(--space-lg);
   }
+}
 
+// One line only from here on: below, it would break inside "Full-Stack & DevSecOps".
+@include bp.from(card) {
   .role span,
   .role .role-dot {
     display: inline;

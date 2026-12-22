@@ -1,7 +1,7 @@
 @use 'breakpoints' as bp;
 
 // Sizes of a row only (spec 16.1), no other element shares them. The CTA column is fixed, so a
-// focused row that shows its CTA text keeps the same columns as the rows that show the arrow.
+// focused row that shows its CTA text keeps the same columns as the rows without it.
 $head-column: 15rem;
 // Also in row-preview.scss, where the anchored image ends at the CTA column.
 $cta-column: 13rem;
@@ -60,11 +60,12 @@ $hover-fade: 0.15s ease;
   display: none;
 }
 
-// Fixed size before the image loads, so nothing moves when it arrives.
+// The proportions of the images, so nothing is cut off (also in row-preview.scss), and a fixed
+// size before the image loads, so nothing moves when it arrives.
 .thumb {
   grid-area: thumb;
   align-self: center;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 704 / 380;
   overflow: hidden;
   border: var(--border-width) solid var(--color-line-faint);
   border-radius: var(--radius-small);
@@ -122,23 +123,29 @@ h3 {
   white-space: nowrap;
 }
 
+// The tools stand out by colour alone, the dots between them step back.
+.tool {
+  font-weight: var(--weight-medium);
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.dot {
+  color: var(--color-text-muted);
+}
+
 .cta {
   display: inline-flex;
   grid-area: cta;
   align-items: center;
   align-self: end;
   justify-self: end;
-  gap: var(--space-xs);
   min-height: var(--size-touch);
   font-family: var(--font-code);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
   color: var(--color-accent);
   white-space: nowrap;
-}
-
-.arrow {
-  transition: translate $hover-fade;
 }
 
 @include bp.from(tablet) {
@@ -180,9 +187,9 @@ h3 {
   }
 }
 
-// Same query as RING_ALLOWED in cursor-cta.ts. Mouse with the ring: the ring says it, the row shows only the arrow. The text stays for screen
-// readers (as .visually-hidden) and comes back on keyboard focus. Touch, reduced motion and
-// keyboard have no ring and keep the text.
+// Same query as RING_ALLOWED in cursor-cta.ts. Mouse with the ring: the ring says it. The text
+// stays for screen readers (as .visually-hidden) and comes back on keyboard focus. Touch, reduced
+// motion and keyboard have no ring and keep the text.
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .row:not(:focus-visible) .cta-text {
     position: absolute;
@@ -193,8 +200,19 @@ h3 {
     white-space: nowrap;
   }
 
-  .arrow {
-    font-size: var(--text-lg);
+  // In stacked rows the hidden text would leave an empty line, so it shares the tech line. Not in
+  // a window as narrow as a phone: there the line belongs to "Mehr".
+  @include bp.from(tablet) {
+    .cta {
+      grid-area: tech;
+      min-height: 0;
+    }
+  }
+
+  @include bp.from(card) {
+    .cta {
+      grid-area: cta;
+    }
   }
 }
 
@@ -204,10 +222,6 @@ h3 {
 
     h3 {
       color: var(--color-accent);
-    }
-
-    .arrow {
-      translate: var(--space-2xs) 0;
     }
   }
 }
@@ -265,10 +279,12 @@ h3 {
   pointer-events: auto;
 }
 
-// Fixed size before the image loads, as in the row.
+// Fixed size before the image loads, as in the row. Without "auto" the height attribute of the
+// image wins over the aspect ratio.
 .fold-image {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  height: auto;
+  aspect-ratio: 704 / 380;
   object-fit: cover;
   border: var(--border-width) solid var(--color-line-faint);
   border-radius: var(--radius-small);
