@@ -12,7 +12,7 @@
         &ngsp;<span class="note" [class.alert]="failed()">{{ note }}</span>
       }
       @if (stale(); as notice) {
-        &ngsp;<span class="note">{{ notice }}</span>
+        &ngsp;<span class="note stale">{{ notice }}</span>
       }
     </p>
     @if (looping()) {

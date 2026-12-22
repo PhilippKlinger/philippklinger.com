@@ -42,6 +42,14 @@
   margin: 0;
 }
 
+// The second sentence moves to the next line as a whole. If only its first words did when the font
+// arrives, the browser would count a jump across the page.
+.stale {
+  @include bp.from(tablet) {
+    display: inline-block;
+  }
+}
+
 // Only a failure is red: waiting for the approval is the normal way to production.
 .alert {
   color: var(--color-error);
