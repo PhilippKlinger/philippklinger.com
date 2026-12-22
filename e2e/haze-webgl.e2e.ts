@@ -1,5 +1,10 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { expectBehindContent, expectOneDecorativeLayer } from './support/haze';
+import {
+  expectBehindContent,
+  expectOneDecorativeLayer,
+  lineSteps,
+  paintHaze,
+} from './support/haze';
 import { countFrames, expectFramesRunning, expectNoFrames } from './support/motion';
 
 // The only tests with WebGL: a software GPU gives a real context even with
@@ -22,6 +27,9 @@ declare global {
 
 // Far above the grain of 1.5 steps per channel, far below the measured gain of 20.
 const POINTER_GAIN = 8;
+
+// Even grain stays near 0.1 steps from line to line, the stripes reached 0.4 to 1.3.
+const EVEN_GRAIN = 0.2;
 
 const desktopOnly = (testInfo: TestInfo) =>
   test.skip(testInfo.project.name !== 'desktop', 'SwiftShader nur auf einer Breite');
@@ -270,6 +278,19 @@ test('[WCAG 2.2.2] in der Pause fragt der Haze keine Frames an', async ({ page }
   await pause.click();
   await expectFramesRunning(page);
   await expectStillRunning(page, 'nach der Pause');
+});
+
+// The grain once added the growing time to the pixel position. After a few minutes the GPU had no
+// digits left for the neighbour of a pixel, and the grain fell into vertical stripes.
+test('die Körnung bleibt gleichmäßig, auch wenn der Tab lange offen ist', async ({
+  page,
+}, testInfo) => {
+  desktopOnly(testInfo);
+  for (const minutes of [0, 5, 15, 30, 24 * 60]) {
+    const { columns, rows } = lineSteps(await paintHaze(page, minutes * 60_000));
+    expect(columns, `senkrechte Streifen nach ${minutes} min`).toBeLessThan(EVEN_GRAIN);
+    expect(rows, `waagerechte Streifen nach ${minutes} min`).toBeLessThan(EVEN_GRAIN);
+  }
 });
 
 test('[AK9] nach Kontextverlust bleibt die statische Ebene', async ({ page }, testInfo) => {

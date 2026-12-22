@@ -16,7 +16,7 @@ float d=length(p-m);float pull=exp(-d*d*7.);float t=uTime*.002;
 vec2 q=vec2(fbm(p*1.05+t*.05),fbm(p*1.05+vec2(5.2,1.3)-t*.04));p+=(p-m)*pull*-(.45+uEnergy*.6);
 float n=fbm(p*1.25+q*1.7+t*.03);float haze=smoothstep(.36,.78,n);
 vec3 col=mix(bg,glow,haze*mix(.5,1.,uv.x));col=mix(col,strong,smoothstep(.56,.84,n)*.65);col=mix(col,glow,pull*.66);col=mix(col,strong,pull*pull*.54);col+=accent*pull*pull*.036;
-col=min(col,vec3(.115,.315,.275));col+=(hash(gl_FragCoord.xy+floor(t*12.))-.5)*.012;gl_FragColor=vec4(col,1.);}`;
+col=min(col,vec3(.115,.315,.275));col+=(hash(gl_FragCoord.xy+mod(floor(t*12.),64.))-.5)*.012;gl_FragColor=vec4(col,1.);}`;
 
 export interface Point {
   x: number;
