@@ -16,9 +16,80 @@ permissions:
   attestations: read
 
 jobs:
-  status:
-    name: Collect and upload status (${{ matrix.environment }})
+  # Some runners get no connection to the VPS, whatever they try. Then the signals are collected
+  # again on a new runner, three times at most. The last result counts, also when all of them
+  # failed: a real outage has to show on the site.
+  collect:
+    name: Collect status
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: &collect-outputs
+      vps_unreachable: ${{ steps.collect.outputs.vps_unreachable }}
+    steps: &collect-steps
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No npm ci: the collector only needs Node itself.
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Collect signals
+        id: collect
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/collect-status.mjs status.json
+
+      # Independent of the collector's own validation: never replace a good file with a broken one.
+      # The file comes from the collector of this commit, so it names the same projects as the
+      # sources here; the site still reads files without vps-plattform.
+      - name: Check status.json before upload
+        run: |
+          set -Eeuo pipefail
+          size=$(wc -c < status.json)
+          test "${size}" -le 262144 || { echo "::error::status.json is too large"; exit 1; }
+          jq -e '.schemaVersion == 1 and (.generatedAt | type == "string")
+            and (.projects.videoflix.code.reachable | type == "boolean")
+            and (.projects.portfolio.code.reachable | type == "boolean")
+            and (.projects["vps-plattform"].code.reachable | type == "boolean")' status.json > /dev/null \
+            || { echo "::error::status.json has an unexpected structure"; exit 1; }
+
+      # The same name on every attempt, so the upload always gets the last result.
+      - name: Keep status.json for the upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: status
+          path: status.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 1
+
+  collect-second:
+    name: Collect status (second runner)
+    needs: collect
+    if: needs.collect.outputs.vps_unreachable == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: *collect-outputs
+    steps: *collect-steps
+
+  collect-third:
+    name: Collect status (third runner)
+    needs: collect-second
+    if: needs.collect-second.outputs.vps_unreachable == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps: *collect-steps
+
+  upload:
+    name: Upload status (${{ matrix.environment }})
+    needs: [collect, collect-second, collect-third]
+    # Without !cancelled() a skipped or failed further attempt would skip the upload as well.
+    if: ${{ !cancelled() && needs.collect.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -40,35 +111,10 @@ jobs:
       name: ${{ matrix.environment }}
       url: ${{ matrix.site }}/status.json
     steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download status.json
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          persist-credentials: false
-
-      # No npm ci: the collector only needs Node itself.
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '24'
-
-      - name: Collect signals
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/collect-status.mjs status.json
-
-      # Independent of the collector's own validation: never replace a good file with a broken one.
-      # The file comes from the collector of this commit, so it names the same projects as the
-      # sources here; the site still reads files without vps-plattform.
-      - name: Check status.json before upload
-        run: |
-          set -Eeuo pipefail
-          size=$(wc -c < status.json)
-          test "${size}" -le 262144 || { echo "::error::status.json is too large"; exit 1; }
-          jq -e '.schemaVersion == 1 and (.generatedAt | type == "string")
-            and (.projects.videoflix.code.reachable | type == "boolean")
-            and (.projects.portfolio.code.reachable | type == "boolean")
-            and (.projects["vps-plattform"].code.reachable | type == "boolean")' status.json > /dev/null \
-            || { echo "::error::status.json has an unexpected structure"; exit 1; }
+          name: status
 
       - name: Install lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
