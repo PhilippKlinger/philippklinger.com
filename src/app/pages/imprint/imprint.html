@@ -1,24 +1,25 @@
-<div class="page legal">
-  <a class="back" routerLink="/" fragment="fusszeile">
-    <span aria-hidden="true">←</span>
-    <span>{{ back }}</span>
-  </a>
+<div class="page">
+  <a class="back" routerLink="/" fragment="fusszeile">{{ back }}</a>
 
   <h1 i18n>Impressum</h1>
 
   <section>
     <h2>{{ imprint.providerHeading }}</h2>
-    <p>
-      @for (line of address; track line) {
-        {{ line }}<br />
-      }
-    </p>
+    <div class="body">
+      <p>
+        @for (line of address; track line) {
+          {{ line }}<br />
+        }
+      </p>
+    </div>
   </section>
 
   <section>
     <h2>{{ imprint.contactHeading }}</h2>
-    <p>
-      E-Mail: <a [href]="'mailto:' + email">{{ email }}</a>
-    </p>
+    <div class="body">
+      <p>
+        {{ mailLabel }} <a [href]="'mailto:' + email">{{ email }}</a>
+      </p>
+    </div>
   </section>
 </div>

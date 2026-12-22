@@ -13,7 +13,9 @@ describe('Privacy', () => {
     page = fixture.nativeElement as HTMLElement;
   });
 
-  const headings = () => [...page.querySelectorAll('h2')].map((h) => h.textContent?.trim());
+  // Protected spaces and the invisible word joiner of the texts, read as a visitor sees them.
+  const plain = (text: string | null) => text?.replaceAll('\u00a0', ' ').replaceAll('\u2060', '');
+  const headings = () => [...page.querySelectorAll('h2')].map((h) => plain(h.textContent)?.trim());
 
   it('covers controller, hosting, email contact and the rights of visitors', () => {
     expect(page.querySelector('h1')?.textContent).toContain('Datenschutz');
@@ -29,7 +31,7 @@ describe('Privacy', () => {
 
   it('names the hoster and the legal basis of the server logs', () => {
     expect(page.textContent).toContain('ALL-INKL.COM');
-    expect(page.textContent).toContain('Art. 6 Abs. 1 lit. f DSGVO');
+    expect(plain(page.textContent)).toContain('Art. 6 Abs. 1 lit. f DSGVO');
   });
 
   it('names the controller with address and links the contact email', () => {
@@ -42,7 +44,7 @@ describe('Privacy', () => {
     expect(headings()).toContain('Speicherung im Browser');
     expect(page.textContent).toContain('sessionStorage');
     expect(page.textContent).toContain('gelöscht, wenn Sie den Tab schließen');
-    expect(page.textContent).toContain('§ 25 Abs. 2 Nr. 2 TDDDG');
+    expect(plain(page.textContent)).toContain('§ 25 Abs. 2 Nr. 2 TDDDG');
     expect(page.textContent).not.toContain('localStorage');
   });
 
@@ -53,6 +55,10 @@ describe('Privacy', () => {
   it('links back to the footer of the start page', () => {
     const back = page.querySelector<HTMLAnchorElement>('a.back');
     expect(back?.getAttribute('href')).toBe('/#fusszeile');
-    expect(back?.textContent).toContain('Zurück zur Startseite');
+    expect(back?.textContent).toBe('Zurück zur Startseite');
+  });
+
+  it('breaks no line inside a legal reference or "E-Mail"', () => {
+    expect(page.textContent).not.toMatch(/(§|Art\.|Abs\.|lit\.|Nr\.) [\da-z]|E-Mail/);
   });
 });

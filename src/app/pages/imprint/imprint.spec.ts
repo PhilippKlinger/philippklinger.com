@@ -13,9 +13,12 @@ describe('Imprint', () => {
     page = fixture.nativeElement as HTMLElement;
   });
 
+  // Protected spaces and the invisible word joiner of the texts, read as a visitor sees them.
+  const plainText = () => page.textContent?.replaceAll('\u00a0', ' ').replaceAll('\u2060', '');
+
   it('names the provider with postal address as required by § 5 DDG', () => {
     expect(page.querySelector('h1')?.textContent).toContain('Impressum');
-    expect(page.textContent).toContain('§ 5 DDG');
+    expect(plainText()).toContain('§ 5 DDG');
     expect(page.textContent).toContain('Philipp Klinger');
     expect(page.textContent).toContain('Ostlandstraße 11');
     expect(page.textContent).toContain('49504 Lotte');
@@ -33,6 +36,10 @@ describe('Imprint', () => {
   it('links back to the footer of the start page', () => {
     const back = page.querySelector<HTMLAnchorElement>('a.back');
     expect(back?.getAttribute('href')).toBe('/#fusszeile');
-    expect(back?.textContent).toContain('Zurück zur Startseite');
+    expect(back?.textContent).toBe('Zurück zur Startseite');
+  });
+
+  it('breaks no line inside a legal reference or "E-Mail"', () => {
+    expect(page.textContent).not.toMatch(/(§|Art\.|Abs\.|lit\.|Nr\.) [\da-z]|E-Mail/);
   });
 });

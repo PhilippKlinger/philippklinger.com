@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { address, legalBack, imprint } from '../../../content/legal';
+import { address, legalBack, mailLabel, imprint } from '../../../content/legal';
 import { profile } from '../../../content/profile';
 
 @Component({
@@ -12,6 +12,7 @@ import { profile } from '../../../content/profile';
 export class Imprint {
   protected readonly address = address;
   protected readonly back = legalBack;
+  protected readonly mailLabel = mailLabel;
   protected readonly imprint = imprint;
   protected readonly email = profile.email;
 }
