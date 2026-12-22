@@ -66,6 +66,11 @@ for (const path of pages) {
       const skip = page.getByRole('link', { name: 'Zum Inhalt springen' });
       await expect(skip).toBeFocused();
       await expect(skip).toBeInViewport();
+      const onTop = await skip.evaluate((link) => {
+        const { left, top, width, height } = link.getBoundingClientRect();
+        return document.elementFromPoint(left + width / 2, top + height / 2) === link;
+      });
+      expect(onTop, 'der Header verdeckt den Skip-Link').toBe(true);
       await page.keyboard.press('Enter');
       await expect(page.locator('main')).toBeFocused();
     });
