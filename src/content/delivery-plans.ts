@@ -48,10 +48,9 @@ const restoreSentences: Sentences = {
   notSetUp: 'Hier steht künftig, wann ein Backup zuletzt eingespielt wurde.',
 };
 
-function privateStep(name: string, arrowToNext?: string): FixedStep {
+function privateStep(name: string): FixedStep {
   return {
     name,
-    arrowToNext,
     state: 'private',
     sentence:
       'Der Code ist privat. Die CI prüft Lint, Typen, Unit-Tests, Secrets und Abhängigkeiten, Einblick gebe ich gern im Gespräch.',
@@ -70,35 +69,30 @@ export const deliveryPlans: Record<string, DeliveryPlan> = {
     steps: [
       {
         name: 'Code',
-        arrowToNext: 'CI',
         sources: ['code'],
         setUp: true,
         sentences: codeSentences,
       },
       {
         name: 'Tests & Security-Checks',
-        arrowToNext: 'Image',
         sources: ['checks'],
         setUp: true,
         sentences: checkSentences,
       },
       {
         name: 'Signed Build',
-        arrowToNext: 'Deploy',
         sources: ['supplyChain'],
         setUp: true,
         sentences: signedBuildSentences,
       },
       {
         name: 'Deployment',
-        arrowToNext: 'Betrieb',
         sources: ['live', 'deployRun'],
         setUp: true,
         sentences: deploymentSentences,
       },
       {
         name: 'Monitoring',
-        arrowToNext: 'Backup',
         sources: ['stability'],
         setUp: true,
         sentences: monitoringSentences,
@@ -110,7 +104,7 @@ export const deliveryPlans: Record<string, DeliveryPlan> = {
     statusKey: 'neuro-check-in',
     runningLabel: 'Website erreichbar',
     steps: [
-      privateStep('Code & Tests', 'Release'),
+      privateStep('Code & Tests'),
       {
         name: 'Release im Play Store',
         state: 'verified',
@@ -138,14 +132,12 @@ export const deliveryPlans: Record<string, DeliveryPlan> = {
     steps: [
       {
         name: 'Code',
-        arrowToNext: 'CI',
         sources: ['code'],
         setUp: true,
         sentences: codeSentences,
       },
       {
         name: 'CI & Security-Checks',
-        arrowToNext: 'Betrieb',
         sources: ['checks'],
         setUp: true,
         sentences: platformCheckSentences,
@@ -160,14 +152,12 @@ export const deliveryPlans: Record<string, DeliveryPlan> = {
     steps: [
       {
         name: 'Code',
-        arrowToNext: 'CI',
         sources: ['code'],
         setUp: true,
         sentences: codeSentences,
       },
       {
         name: 'Tests & Security-Checks',
-        arrowToNext: 'Release',
         sources: ['checks'],
         setUp: true,
         sentences: checkSentences,
@@ -193,28 +183,24 @@ export const deliveryPlans: Record<string, DeliveryPlan> = {
     steps: [
       {
         name: 'Code',
-        arrowToNext: 'CI',
         sources: ['code'],
         setUp: true,
         sentences: codeSentences,
       },
       {
         name: 'Tests & Security-Checks',
-        arrowToNext: 'Build',
         sources: ['checks'],
         setUp: true,
         sentences: checkSentences,
       },
       {
         name: 'Signed Build',
-        arrowToNext: 'Deploy',
         sources: ['supplyChain'],
         setUp: true,
         sentences: signedBuildSentences,
       },
       {
         name: 'Deployment',
-        arrowToNext: 'Betrieb',
         sources: ['live'],
         setUp: true,
         sentences: deploymentSentences,

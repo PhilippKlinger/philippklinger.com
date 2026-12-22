@@ -8,7 +8,6 @@ const texts = (nodes: Iterable<Element>) => [...nodes].map((node) => node.textCo
 function station(fields: Partial<ChainStation> = {}): ChainStation {
   return {
     name: 'Tests & Security-Checks',
-    toNext: null,
     state: 'verified',
     value: '1 von 1 grün',
     sentence: 'Jeder Commit läuft durch die Pipeline.',
@@ -41,9 +40,8 @@ function render(
 }
 
 describe('ChainPanel', () => {
-  it('starts with the sentence of the station and has no position line', () => {
+  it('starts with the sentence of the station', () => {
     const panel = render(station(), null, true);
-    expect(panel.querySelector('.kicker')).toBeNull();
     expect(panel.firstElementChild?.textContent?.trim()).toBe(
       'Jeder Commit läuft durch die Pipeline.',
     );
@@ -58,6 +56,12 @@ describe('ChainPanel', () => {
 
   it('shows no heading once the tabs carry the name', () => {
     expect(render(station(), null, true).querySelector('h3')).toBeNull();
+  });
+
+  it('shows no arrow at its links and at the command', () => {
+    const panel = render(station({ verify: command }));
+    expect(panel.querySelector('td a')?.textContent).toBe('06.11.');
+    expect(panel.querySelector('summary')?.textContent).toBe('Signatur selbst prüfen');
   });
 
   it('[D7] shows the table with its heads, a label per stacked value and the links in their row', () => {

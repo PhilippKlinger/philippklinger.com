@@ -34,6 +34,8 @@
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
+  // Running text of the about section and the subpages, the same size on every width.
+  --text-prose: 1.125rem;
   --text-xl: 1.5rem;
   // Initials in the header (S1, 13.11.): one size on every width.
   --text-logo: 1.75rem;
@@ -41,6 +43,7 @@
   --text-display: 3.5rem;
   --text-page-title: 5rem;
   --text-page-title-fluid: 7vw;
+  --text-section-title: clamp(2rem, 4vw, 3rem);
 
   --space-3xs: 0.125rem;
   --space-2xs: 0.25rem;

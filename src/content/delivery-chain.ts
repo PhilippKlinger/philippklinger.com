@@ -50,8 +50,6 @@ export interface ChainTable {
 
 export interface ChainStation {
   name: string;
-  /** Label of the transition to the next station, from the plan's arrowToNext. */
-  toNext: string | null;
   state: StepState;
   /** Short value under the name, e.g. "121 merged PRs". */
   value: string;
@@ -63,7 +61,6 @@ export interface ChainStation {
 
 export interface ChainView {
   stand: string | null;
-  repoCount: number;
   stations: ChainStation[];
 }
 
@@ -401,8 +398,8 @@ function stationOf(
   status: ProjectStatus | null,
   plan: DeliveryPlan,
 ): ChainStation {
-  const { name, arrowToNext: toNext, state, sentence } = view;
-  return { name, toNext, state, sentence, ...contentOf(step, state, status, plan) };
+  const { name, state, sentence } = view;
+  return { name, state, sentence, ...contentOf(step, state, status, plan) };
 }
 
 function standOf(snapshot: ProjectSnapshot | null): string | null {
@@ -415,7 +412,6 @@ export function buildChainView(plan: DeliveryPlan, snapshot: ProjectSnapshot | n
   const { steps } = buildDeliveryView(plan, snapshot);
   return {
     stand: standOf(snapshot),
-    repoCount: status?.code.signals.repos.length ?? 0,
     stations: plan.steps.map((step, index) => stationOf(step, steps[index], status, plan)),
   };
 }

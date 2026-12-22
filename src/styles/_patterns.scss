@@ -16,3 +16,20 @@
     transparent 0.125rem $gap
   );
 }
+
+// Running text, without a single word in the last line.
+@mixin prose {
+  font-size: var(--text-prose);
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+
+// Link that stands alone, a touch target of at least 44 px.
+@mixin code-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  text-underline-offset: 0.2em;
+}

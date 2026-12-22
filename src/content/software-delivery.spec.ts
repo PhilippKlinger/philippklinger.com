@@ -506,7 +506,6 @@ describe('buildDeliveryView', () => {
     };
     const hidden: FixedStep = {
       name: 'Code',
-      arrowToNext: 'CI',
       state: 'private',
       sentence: 'Privat.',
     };
@@ -516,13 +515,11 @@ describe('buildDeliveryView', () => {
       expect(steps).toEqual([
         {
           name: 'Code',
-          arrowToNext: 'CI',
           state: 'private',
           sentence: 'Privat.',
         },
         {
           name: 'Release',
-          arrowToNext: null,
           state: 'verified',
           sentence: 'Öffentlich verfügbar.',
         },
@@ -683,14 +680,6 @@ describe('buildDeliveryView', () => {
       const view = buildDeliveryView(plan, snapshotOf(status));
       expect(textsOf(view).join(' | ')).not.toMatch(/undefined|null|NaN/);
     }
-  });
-
-  it('shows the last step without an arrow and the others with theirs', () => {
-    const { steps } = buildDeliveryView(
-      { steps: [{ ...step(['code']), arrowToNext: 'CI' }, step(['checks'])] },
-      null,
-    );
-    expect(steps.map((item) => item.arrowToNext)).toEqual(['CI', null]);
   });
 });
 

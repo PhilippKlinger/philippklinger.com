@@ -103,31 +103,6 @@ const beforeVps: Change = (document) => {
 /** Pages whose chain waits for status.json; only they show a stand. */
 const hasStatus = (path: string) => !!deliveryPlans[path.split('/')[2]]?.statusKey;
 
-/**
- * Brings the chain into view and lets more than the 2.5 s of D5 pass on the page clock. The own
- * observer only settles once the page's observer has reported: it is older, so it is told first.
- */
-async function dwellOnChain(page: Page): Promise<void> {
-  await expect(stations(page).first()).toHaveAttribute('role', 'tab');
-  const rail = delivery(page).locator('.rail');
-  await rail.scrollIntoViewIfNeeded();
-  await rail.evaluate(
-    (element) =>
-      new Promise<void>((resolve) => {
-        const observer = new IntersectionObserver(
-          (entries) => {
-            if (entries.at(-1)!.intersectionRatio < 0.6) return;
-            observer.disconnect();
-            resolve();
-          },
-          { threshold: 0.6 },
-        );
-        observer.observe(element);
-      }),
-  );
-  await page.clock.runFor(3000);
-}
-
 /** Neither a tick for what is not proven nor an empty frame where data is missing (D8). */
 async function expectNoFalseProof(page: Page, ticks: number): Promise<void> {
   await expect(delivery(page).locator('.tick')).toHaveCount(ticks);
@@ -170,7 +145,7 @@ async function expectTrackOnNodes(page: Page, label: string): Promise<void> {
       }),
     );
   const texts: Box[] = await stations(page)
-    .locator('.name, .value, .via')
+    .locator('.name, .value')
     .evaluateAll((items) =>
       items
         .filter((item) => item.getClientRects().length > 0)
@@ -259,14 +234,7 @@ test.describe('Software Delivery', () => {
       .poll(() => statesOf(page))
       .toEqual(['verified', 'verified', 'partial', 'unavailable', 'unavailable', 'unavailable']);
     await expect(stations(page).locator('.tick')).toHaveCount(2);
-    await expect(delivery(page).locator('.via')).toHaveText([
-      '→ CI',
-      '→ Image',
-      '→ Deploy',
-      '→ Betrieb',
-      '→ Backup',
-    ]);
-    await expect(delivery(page).locator('.stand')).toContainText('· 3 Repos');
+    await expect(delivery(page).locator('.stand')).toHaveText(/^Stand \d\d\.\d\d\., \d\d:\d\d$/);
     await expectLayout(page);
     // "Verifiziert" with its public proof: the run of every workflow in its cell (AK5).
     await choose(page, 'Tests & Security-Checks');
@@ -287,7 +255,6 @@ test.describe('Software Delivery', () => {
     await serveStatus(page);
     await page.goto('/projekte/portfolio/');
     await expect(stations(page).locator('.name')).toHaveText(stepNames.portfolio);
-    await expect(delivery(page).locator('.stand')).toContainText('· 1 Repo');
     await expect(page.locator('main .how-built')).toHaveCount(0);
   });
 
@@ -311,7 +278,6 @@ test.describe('Software Delivery', () => {
     await page.goto('/projekte/buildorder/');
     await expect(page.locator('main h1')).toHaveText('Buildorder');
     await expect(stations(page).locator('.name')).toHaveText(stepNames.buildorder);
-    await expect(delivery(page).locator('.via')).toHaveText(['→ CI', '→ Release']);
     await expect.poll(() => statesOf(page)).toEqual(['verified', 'verified', 'verified']);
     await choose(page, 'Tests & Security-Checks');
     const runs = panel(page).locator('a');
@@ -330,7 +296,6 @@ test.describe('Software Delivery', () => {
     await serveStatus(page);
     await page.goto('/projekte/vps-plattform/');
     await expect(stations(page).locator('.name')).toHaveText(stepNames['vps-plattform']);
-    await expect(delivery(page).locator('.via')).toHaveText(['→ CI', '→ Betrieb']);
     await expect.poll(() => statesOf(page)).toEqual(['verified', 'verified', 'unavailable']);
     await choose(page, 'CI & Security-Checks');
     await expect(panel(page)).toContainText(
@@ -457,31 +422,17 @@ test.describe('Kette bedienen', () => {
     expect(violations.map((violation) => violation.id)).toEqual([]);
   });
 
-  test('[D5] Klick-Hinweis an der Kette, nach der ersten Wahl weg und ohne Speicher, ruhig ohne Bewegung', async ({
-    page,
-  }, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop', 'Zeiten hängen nicht an der Breite');
-    await page.clock.install();
+  test('[D5] der Hinweis nennt die Bedienung und bleibt stehen', async ({ page, isMobile }) => {
     await serveStatus(page);
     await page.goto('/projekte/vps-plattform/');
-    const hint = delivery(page).locator('.hint');
-    const ring = stations(page).nth(1).locator('.node');
-    const animations = () => ring.evaluate((node) => node.getAnimations({ subtree: true }).length);
     await expect(stations(page).first()).toHaveAttribute('role', 'tab');
-    await expect(hint).toBeHidden();
-
-    await dwellOnChain(page);
+    const hint = delivery(page).locator('.hint');
+    // innerText leaves out the wording for the other kind of pointer.
+    const text = isMobile ? 'Station antippen für die Belege' : 'Station anklicken für die Belege';
     await expect(hint).toBeVisible();
-    await expect(hint).toHaveAttribute('aria-hidden', 'true');
-    await expect(hint.getByText('Klick dich durch die Stationen')).toBeVisible();
-    await expect(hint.getByText('Tippe auf eine Station')).toBeHidden();
-    await expect.poll(animations, 'Puls am zweiten Knoten').toBeGreaterThan(0);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect.poll(animations, 'ruhiger Ring').toBe(0);
-    await expect(hint).toBeVisible();
-
+    await expect(hint).toHaveText(text, { useInnerText: true });
     await stations(page).last().click();
-    await expect(hint).toBeHidden();
+    await expect(hint).toBeVisible();
     expect(await page.evaluate(() => localStorage.length)).toBe(0);
   });
 
@@ -760,8 +711,6 @@ test.describe('Fester Inhalt', () => {
   test('[AK3] Neuro Check-in: Release mit Link, der Rest Code privat', async ({ page }) => {
     await serveStatus(page);
     await page.goto('/projekte/neuro-check-in/');
-    // The status line comes from the uptime of the website, the release has no fixed version.
-    await expect(page.locator('main .intro .signal')).toContainText('100 % Uptime (24 h)');
     await expect.poll(() => statesOf(page)).toEqual(['private', 'verified', 'verified']);
     await expect(valueOf(page, 'Code & Tests')).toHaveText('Code privat');
     await expect(station(page, 'Code & Tests').locator('.lock')).toBeVisible();
@@ -789,6 +738,10 @@ test.describe('Ohne JavaScript', () => {
     await expect(fields).toHaveCount(6);
     for (const field of await fields.all()) await expect(field).toBeVisible();
     await expect(delivery(page).locator('[role="tab"], [role="tablist"]')).toHaveCount(0);
+    // The hint waits for the tabs, but its line is there already: nothing moves when they come.
+    const hint = delivery(page).locator('.hint');
+    await expect(hint).toBeHidden();
+    expect(await hint.evaluate((element) => element.clientHeight)).toBeGreaterThan(0);
     // Without tabs every field names its station in a heading.
     await expect(fields.locator('h3')).toHaveText(stepNames.videoflix);
     await expect(page.locator('main .links a')).toHaveCount(3);

@@ -28,7 +28,7 @@
                 >
               }
               @if (cell.url; as url) {
-                <a [href]="url">{{ cell.text }}<span aria-hidden="true"> ↗</span></a>
+                <a [href]="url">{{ cell.text }}</a>
               } @else if (cell.sha; as sha) {
                 <!-- The red thread: one commit, highlighted wherever it appears. -->
                 <span
@@ -50,7 +50,7 @@
 
 @if (station().verify; as verify) {
   <details class="verify">
-    <summary>{{ texts.verify }}&nbsp;<span aria-hidden="true">›</span></summary>
+    <summary>{{ texts.verify }}</summary>
     <pre>{{ verify }}</pre>
   </details>
 }
