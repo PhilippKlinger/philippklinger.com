@@ -10,10 +10,15 @@
   // Lines the longest sentences above the chain take next to the pause control at this width:
   // a red station and a failed refresh. Counted in lines, so other font metrics change nothing.
   --title-lines: 4;
+  // Height of a station while they stand below each other: all six fit the first screen of a phone
+  // and of a tablet held sideways.
+  --row: 2.25rem;
   display: block;
+  font-size: var(--text-sm);
 
   @include bp.from(tablet) {
     --title-lines: 2;
+    font-size: var(--text-base);
   }
 
   @include bp.from(desktop) {
@@ -96,8 +101,8 @@
 .track,
 .fill {
   position: absolute;
-  top: calc(var(--touch) / 2);
-  bottom: calc(var(--touch) / 2);
+  top: calc(var(--row) / 2);
+  bottom: calc(var(--row) / 2);
   left: calc(var(--node) / 2);
   width: var(--border-width);
 }
@@ -175,8 +180,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm);
-  min-height: var(--touch);
+  gap: var(--space-xs);
+  min-height: var(--row);
 }
 
 .label {

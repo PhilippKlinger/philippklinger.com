@@ -118,6 +118,12 @@ h2 {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 var(--space-sm);
+  // Name and value of the longest station fit one line of a phone.
+  font-size: var(--text-sm);
+
+  @include bp.from(tablet) {
+    font-size: var(--text-base);
+  }
 }
 
 .value {

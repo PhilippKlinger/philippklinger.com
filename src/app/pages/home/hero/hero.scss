@@ -15,12 +15,12 @@
 // Takes the free height, the pipeline stays at the bottom edge.
 .intro {
   margin-block: auto;
-  padding-block: var(--space-sm);
+  padding-block: var(--space-md);
 }
 
 .role {
   font-family: var(--font-code);
-  font-size: var(--text-xl);
+  font-size: var(--text-base);
   color: var(--color-text-muted);
 
   span {
@@ -33,6 +33,7 @@
 }
 
 .name {
+  margin-top: var(--space-2xs);
   margin-left: -0.03em;
   font-family: var(--font-text);
   font-size: var(--text-display);
@@ -49,7 +50,7 @@
   max-width: var(--claim-width);
   // Even line lengths, so no single word is left alone in the last line.
   text-wrap: balance;
-  margin-top: var(--space-md);
+  margin-top: var(--space-sm);
   font-size: var(--text-lg);
   color: var(--color-text-muted);
 }
@@ -58,8 +59,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-sm);
-  margin-top: var(--space-lg);
+  gap: var(--space-snug);
+  margin-top: var(--space-md);
 }
 
 // Hover and focus change only the colours, the label stays still (S2, 13.11.).
@@ -67,9 +68,10 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--size-touch);
-  padding: var(--space-xs) var(--space-md);
+  padding: var(--space-xs) var(--space-loose);
   border: var(--border-width) solid var(--color-text);
   border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
   color: var(--color-text);
   text-decoration: none;
 
@@ -97,6 +99,28 @@
 @include bp.from(tablet) {
   .intro {
     padding-block: var(--space-lg);
+  }
+
+  .role {
+    font-size: var(--text-xl);
+  }
+
+  .name {
+    margin-top: 0;
+  }
+
+  .claim {
+    margin-top: var(--space-md);
+  }
+
+  .actions {
+    gap: var(--space-sm);
+    margin-top: var(--space-lg);
+  }
+
+  .button {
+    padding-inline: var(--space-md);
+    font-size: var(--text-base);
   }
 }
 
