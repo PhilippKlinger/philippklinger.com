@@ -121,7 +121,8 @@ test('[Hosting] unbekannter Slug liefert Status 404', async ({ page }) => {
   const response = await page.goto('/projekte/gibts-nicht/');
   expect(response?.status()).toBe(404);
   await expect(page.locator('h1')).toHaveText('Seite nicht gefunden');
-  const home = page.getByRole('link', { name: 'Zur Startseite' });
+  // Within main: the logos in header and footer lead to the start page as well.
+  const home = page.locator('main').getByRole('link', { name: 'Zur Startseite' });
   expect((await home.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
 
