@@ -1,36 +1,30 @@
 <article class="page project">
-  <a class="back" routerLink="/" fragment="projekte">
-    <span aria-hidden="true">←</span>
-    <span>{{ texts.back }}</span>
-  </a>
+  <a class="back" routerLink="/" fragment="projekte">{{ texts.back }}</a>
 
-  <div class="overview">
+  <div class="overview" [class.with-image]="project().preview">
     <div class="intro">
-      <p class="signal">
-        <app-state-badge [state]="statusLine().state" [label]="statusLine().status" />
-        @if (statusLine().when; as when) {
-          <span class="signal-when">{{ when }}</span>
+      <h1>
+        @for (word of titleWords(); track $index) {
+          <span class="word">{{ word }}</span>&ngsp;
         }
-      </p>
-      <h1>{{ project().title }}</h1>
+      </h1>
       <p class="summary">{{ project().summary }}</p>
       @if (project().links.length > 0) {
         <ul class="links">
           @for (link of project().links; track link.url; let first = $first) {
             <li>
-              <a class="button" [class.button-primary]="first" [href]="link.url">
-                <span class="link-label">{{ link.label }}</span>
-                <span aria-hidden="true">↗</span>
-              </a>
+              <a [class]="first ? 'button-primary' : 'more-link'" [href]="link.url">{{
+                link.label
+              }}</a>
             </li>
           }
         </ul>
       }
     </div>
 
-    <!-- The frame follows the image; width and height on the img reserve its height. Without one: 16:10 placeholder. -->
-    <div class="media" [class.media-placeholder]="!project().preview">
-      @if (project().preview; as preview) {
+    @if (project().preview; as preview) {
+      <!-- The frame follows the image; width and height on the img reserve its height. -->
+      <div class="media">
         <!-- Above the fold, so no lazy loading. Empty alt: the text says it all. -->
         <img
           [src]="preview.src"
@@ -39,75 +33,43 @@
           alt=""
           fetchpriority="high"
         />
-      } @else {
-        <!-- Until Philipp delivers the image; decoration only. -->
-        <div class="placeholder" aria-hidden="true"></div>
-      }
-    </div>
+      </div>
+    }
   </div>
 
-  <app-delivery-chain [slug]="project().slug" [projectTitle]="project().title" />
+  <app-delivery-chain [slug]="project().slug" />
 
   @if (built(); as built) {
     <section class="how-built" aria-labelledby="how-built-title">
-      <p class="kicker" aria-hidden="true">{{ project().title }}</p>
       <h2 id="how-built-title">{{ deliveryTexts.howBuilt }}</h2>
-      <div class="cards">
-        <section class="card card-architecture">
+      <div class="rows">
+        <section class="row">
           <h3>{{ deliveryTexts.architecture }}</h3>
-          <p>{{ built.architecture.summary }}</p>
-          <ol class="parts">
-            @for (part of built.architecture.parts; track part) {
-              <li>
-                <span class="part">{{ part }}</span>
-              </li>
-            }
-          </ol>
+          <div>
+            <p>{{ built.architecture }}</p>
+            <p class="parts">{{ parts() }}</p>
+          </div>
         </section>
-
-        <section class="card card-decision">
+        <section class="row">
           <h3>{{ deliveryTexts.decision }}</h3>
-          @for (decision of built.decisions; track decision.title) {
-            <h4>{{ decision.title }}</h4>
-            <dl>
-              <dt>{{ blockTexts.reason }}</dt>
-              <dd>{{ decision.reason }}</dd>
-              <dt>{{ blockTexts.price }}</dt>
-              <dd>{{ decision.price }}</dd>
-            </dl>
-          }
+          <p>{{ built.decision }}</p>
         </section>
-
-        <section class="card card-failure">
+        <section class="row">
           <h3>{{ deliveryTexts.failure }}</h3>
-          <h4>{{ built.failure.title }}</h4>
-          <dl>
-            <dt>{{ blockTexts.found }}</dt>
-            <dd>{{ built.failure.found }}</dd>
-            <dt>{{ blockTexts.changed }}</dt>
-            <dd>{{ built.failure.changed }}</dd>
-          </dl>
+          <p>{{ built.failure }}</p>
         </section>
       </div>
     </section>
   }
 
   <div class="finish">
-    <div class="ask">
-      <p>{{ texts.askTitle }}</p>
-      <a class="button button-primary" [href]="mailto()">{{ texts.askButton }}</a>
-    </div>
-
-    <nav class="end" [attr.aria-label]="texts.navLabel">
-      <a class="list-link" routerLink="/" fragment="projekte">
-        <span aria-hidden="true">←</span>
-        <span>{{ texts.listLink }}</span>
-      </a>
-      <!-- Plain href with trailing slash: canonical URL on Apache, no 301 (routerLink strips the slash). -->
-      <a class="next" [href]="'/projekte/' + nextProject().slug + '/'">
-        <small>{{ texts.nextLabel }}</small>
-        <span>{{ nextProject().title }} <span aria-hidden="true">→</span></span>
-      </a>
-    </nav>
+    <p class="ask">
+      {{ texts.askTitle }} <a [href]="mailto()">{{ texts.askButton }}</a>
+    </p>
+    <!-- Plain href with trailing slash: canonical URL on Apache, no 301 (routerLink strips the slash). -->
+    <p>
+      {{ texts.nextLabel }}
+      <a class="next" [href]="'/projekte/' + nextProject().slug + '/'">{{ nextProject().title }}</a>
+    </p>
   </div>
 </article>

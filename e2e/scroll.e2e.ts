@@ -244,5 +244,14 @@ test.describe('Rechtliches (S10)', () => {
       await expect(page).toHaveURL(/\/#fusszeile$/);
       await expect(page.locator('footer#fusszeile')).toBeInViewport();
     });
+
+    test(`[Regel web-quality] ${path}: Links sind Touch-Ziele ab 44 px`, async ({ page }) => {
+      await page.goto(path);
+      for (const link of await page.locator('main a').all()) {
+        expect((await link.boundingBox())!.height, await link.innerText()).toBeGreaterThanOrEqual(
+          44,
+        );
+      }
+    });
   }
 });

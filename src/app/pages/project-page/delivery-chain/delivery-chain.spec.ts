@@ -42,7 +42,6 @@ function mount(slug: string, document: StatusDocument | null = null) {
   });
   const fixture = TestBed.createComponent(DeliveryChain);
   fixture.componentRef.setInput('slug', slug);
-  fixture.componentRef.setInput('projectTitle', 'Projektname');
   return fixture;
 }
 
@@ -82,25 +81,14 @@ const PRIVATE_SLUG = 'test-private';
 const privatePlan: DeliveryPlan = {
   fixedSignal: { state: 'private', status: 'Code privat', when: '' },
   steps: [
-    { name: 'Code', arrowToNext: 'CI', state: 'private', sentence: 'privat' },
+    { name: 'Code', state: 'private', sentence: 'privat' },
     { name: 'CI', state: 'private', sentence: 'privat' },
   ],
 };
 
 describe('DeliveryChain', () => {
-  // jsdom has no IntersectionObserver. An inert one means: the chain never reports being in view.
-  beforeEach(() =>
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        observe = () => undefined;
-        disconnect = () => undefined;
-      },
-    ),
-  );
   beforeEach(() => (deliveryPlans[PRIVATE_SLUG] = privatePlan));
   afterEach(() => {
-    vi.unstubAllGlobals();
     localStorage.clear();
     delete deliveryPlans[PRIVATE_SLUG];
   });
@@ -117,27 +105,27 @@ describe('DeliveryChain', () => {
     expect(shownPanels(element)).toHaveLength(plan.steps.length);
     expect(element.querySelector('[role="tablist"], [role="tab"], [role="tabpanel"]')).toBeNull();
     expect(element.querySelector('[tabindex]')).toBeNull();
-    expect(element.querySelector('.hint')).toBeNull();
   });
 
-  // A click before the list has become tabs is no choice of the reader and keeps the click hint.
+  // The hint keeps its line, so the chain below does not move when the stations become tabs.
+  it('[D5] holds the place of the hint until the stations can be clicked', async () => {
+    const fixture = await renderPrerendered('vps-plattform');
+    const hint = (fixture.nativeElement as HTMLElement).querySelector('.hint');
+    expect(hint?.classList.contains('waiting')).toBe(true);
+    TestBed.resetTestingModule();
+    const enhanced = (await renderChain('vps-plattform')).querySelector('.hint');
+    expect(enhanced?.classList.contains('waiting')).toBe(false);
+    expect(texts(enhanced!.querySelectorAll('span'))).toEqual([
+      'Station anklicken für die Belege',
+      'Station antippen für die Belege',
+    ]);
+  });
+
+  // A click before the list has become tabs is no choice of the reader.
   it('[D5] takes a click as a choice only once the list has become tabs', async () => {
     const fixture = await renderPrerendered('vps-plattform');
     (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.tab')[1].click();
     expect(fixture.componentInstance.selected()).toBe(0);
-  });
-
-  it('[D5] adds the click hint in the browser, hidden from screen readers and not yet shown', async () => {
-    const element = await renderChain('vps-plattform');
-    const hint = element.querySelector('.hint');
-
-    expect(hint?.getAttribute('aria-hidden')).toBe('true');
-    expect(hint?.classList.contains('on')).toBe(false);
-    expect(texts(hint!.querySelectorAll('span'))).toEqual([
-      'Klick dich durch die Stationen',
-      'Tippe auf eine Station',
-    ]);
-    expect(element.querySelector('.beckon')).toBeNull();
   });
 
   // The privacy page names the scroll position as the only stored value.
@@ -213,7 +201,6 @@ describe('DeliveryChain', () => {
     expect(panel.getAttribute('tabindex')).toBe('0');
     expect(panel.getAttribute('aria-labelledby')).toBe(tabs(element)[1].id);
     expect(tabs(element)[1].getAttribute('aria-controls')).toBe(panel.id);
-    expect(panel.querySelector('.kicker')).toBeNull();
     expect(panel.querySelector('h3')).toBeNull();
   });
 
@@ -221,7 +208,7 @@ describe('DeliveryChain', () => {
   it('[D4] starts at the first station when the project changes', async () => {
     const fixture = mount('videoflix', documentWith(linkedStatus()));
     await fixture.whenStable();
-    fixture.componentInstance.select(5, true);
+    fixture.componentInstance.selected.set(5);
 
     fixture.componentRef.setInput('slug', 'vps-plattform');
     await fixture.whenStable();
@@ -231,7 +218,7 @@ describe('DeliveryChain', () => {
     expect(shownPanels(element).map((panel) => panel.id)).toEqual(['chain-panel-0']);
   });
 
-  it('[D2] shows name, value and transition per station from the chain view', async () => {
+  it('[D2] shows name, value and state per station from the chain view', async () => {
     const status = linkedStatus();
     const element = await renderChain('videoflix', documentWith(status));
     const view = buildChainView(deliveryPlans['videoflix'], { generatedAt, status });
@@ -241,9 +228,6 @@ describe('DeliveryChain', () => {
       expect(tab.querySelector('.name')?.textContent?.trim()).toBe(station.name);
       expect(tab.querySelector('.value')?.textContent?.trim()).toBe(station.value);
       expect(tab.getAttribute('data-state')).toBe(station.state);
-      const via = tab.querySelector('.via');
-      expect(via?.textContent?.replace('→', '').trim() ?? null).toBe(station.toNext);
-      expect(via?.getAttribute('aria-hidden') ?? 'true').toBe('true');
     });
   });
 
@@ -305,17 +289,9 @@ describe('DeliveryChain', () => {
     expect(shas.some((sha) => sha.hasAttribute('data-match'))).toBe(false);
   });
 
-  it('shows the stand with the number of repos only when there are repos', async () => {
+  it('shows the stand only when there is one', async () => {
     const element = await renderChain('videoflix', documentWith(linkedStatus()));
-    expect(element.querySelector('.stand')?.textContent?.trim()).toBe(
-      'Stand 06.11., 01:58 · 1 Repo',
-    );
-
-    TestBed.resetTestingModule();
-    const status = linkedStatus();
-    status.code.signals.repos = [];
-    const withoutRepos = await renderChain('videoflix', documentWith(status));
-    expect(withoutRepos.querySelector('.stand')?.textContent?.trim()).toBe('Stand 06.11., 01:58');
+    expect(element.querySelector('.stand')?.textContent?.trim()).toBe('Stand 06.11., 01:58');
 
     TestBed.resetTestingModule();
     expect((await renderChain('videoflix')).querySelector('.stand')).toBeNull();
@@ -358,15 +334,6 @@ describe('DeliveryChain', () => {
     expect(element.querySelectorAll('[role="status"]')).toHaveLength(1);
   });
 
-  it('puts the project name above the h2 as a kicker that is hidden from screen readers', async () => {
-    const element = await renderChain('videoflix');
-    const kicker = element.querySelector<HTMLElement>('.kicker');
-    expect(kicker?.textContent?.trim()).toBe('Projektname');
-    expect(kicker?.getAttribute('aria-hidden')).toBe('true');
-    const h2 = element.querySelector('h2')!;
-    expect(kicker!.compareDocumentPosition(h2) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
   // Without a server behind it the real request fails, no mock involved.
   it('[D8] tells about a failed request on a measured page', async () => {
     const element = await renderChain('videoflix');
@@ -377,7 +344,6 @@ describe('DeliveryChain', () => {
     TestBed.configureTestingModule({});
     const measured = TestBed.createComponent(DeliveryChain);
     measured.componentRef.setInput('slug', 'videoflix');
-    measured.componentRef.setInput('projectTitle', 'Projektname');
     await measured.whenStable();
     await vi.waitFor(() =>
       expect(statusLine(measured.nativeElement)).toBe(deliveryTexts.refreshFailed),
@@ -385,7 +351,6 @@ describe('DeliveryChain', () => {
     measured.destroy();
     const fixed = TestBed.createComponent(DeliveryChain);
     fixed.componentRef.setInput('slug', PRIVATE_SLUG);
-    fixed.componentRef.setInput('projectTitle', 'Projektname');
     await fixed.whenStable();
     expect(statusLine(fixed.nativeElement)).toBe('');
   });
@@ -394,7 +359,6 @@ describe('DeliveryChain', () => {
     TestBed.configureTestingModule({});
     const fixture = TestBed.createComponent(DeliveryChain);
     fixture.componentRef.setInput('slug', 'vps-plattform');
-    fixture.componentRef.setInput('projectTitle', 'Projektname');
     await fixture.whenStable();
     const status = TestBed.inject(DeliveryStatus);
     await vi.waitFor(() => expect(status.notice()).toBe(deliveryTexts.refreshFailed));

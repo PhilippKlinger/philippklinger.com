@@ -59,55 +59,24 @@ describe('deliveryPlans', () => {
     expect(Object.keys(deliveryPlans).sort()).toEqual(slugs);
   });
 
-  it.each<[string, [string, string | undefined][]]>([
+  it.each<[string, string[]]>([
     [
       'videoflix',
       [
-        ['Code', 'CI'],
-        ['Tests & Security-Checks', 'Image'],
-        ['Signed Build', 'Deploy'],
-        ['Deployment', 'Betrieb'],
-        ['Monitoring', 'Backup'],
-        ['Restore-Test', undefined],
+        'Code',
+        'Tests & Security-Checks',
+        'Signed Build',
+        'Deployment',
+        'Monitoring',
+        'Restore-Test',
       ],
     ],
-    [
-      'neuro-check-in',
-      [
-        ['Code & Tests', 'Release'],
-        ['Release im Play Store', undefined],
-        ['Website', undefined],
-      ],
-    ],
-    [
-      'vps-plattform',
-      [
-        ['Code', 'CI'],
-        ['CI & Security-Checks', 'Betrieb'],
-        ['Monitoring', undefined],
-      ],
-    ],
-    [
-      'buildorder',
-      [
-        ['Code', 'CI'],
-        ['Tests & Security-Checks', 'Release'],
-        ['Release', undefined],
-      ],
-    ],
-    [
-      'portfolio',
-      [
-        ['Code', 'CI'],
-        ['Tests & Security-Checks', 'Build'],
-        ['Signed Build', 'Deploy'],
-        ['Deployment', 'Betrieb'],
-        ['Monitoring', undefined],
-      ],
-    ],
+    ['neuro-check-in', ['Code & Tests', 'Release im Play Store', 'Website']],
+    ['vps-plattform', ['Code', 'CI & Security-Checks', 'Monitoring']],
+    ['buildorder', ['Code', 'Tests & Security-Checks', 'Release']],
+    ['portfolio', ['Code', 'Tests & Security-Checks', 'Signed Build', 'Deployment', 'Monitoring']],
   ])('"%s" lists exactly the steps of the spec', (slug, expected) => {
-    const steps = deliveryPlans[slug].steps;
-    expect(steps.map((step) => [step.name, step.arrowToNext])).toEqual(expected);
+    expect(deliveryPlans[slug].steps.map((step) => step.name)).toEqual(expected);
   });
 
   it.each<[string, StepSource[][]]>([
@@ -121,12 +90,6 @@ describe('deliveryPlans', () => {
   ])('"%s" reads each step from the sources of the spec', (slug, expected) => {
     const steps = deliveryPlans[slug].steps.filter(isMeasured);
     expect(steps.map((step) => step.sources)).toEqual(expected);
-  });
-
-  it('the last step of a plan has no arrow', () => {
-    for (const plan of Object.values(deliveryPlans)) {
-      expect(plan.steps.at(-1)?.arrowToNext).toBeUndefined();
-    }
   });
 
   it('has no private topics', async () => {

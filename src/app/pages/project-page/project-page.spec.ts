@@ -4,7 +4,7 @@ import { deliveryPlans } from '../../../content/delivery-plans';
 import { projectPageContent, ProjectPageContent } from '../../../content/project-pages';
 import { profile } from '../../../content/profile';
 import { portfolioProject, Project, projects } from '../../../content/projects';
-import { buildDeliveryView, deliveryTexts } from '../../../content/software-delivery';
+import { deliveryTexts } from '../../../content/software-delivery';
 import { PROJECT_PAGE_CONTENT, ProjectPage } from './project-page';
 
 const bySlug = (slug: string) => projects.find((project) => project.slug === slug)!;
@@ -12,12 +12,10 @@ const texts = (nodes: Iterable<Element>) => [...nodes].map((node) => node.textCo
 
 // Own sample data: the real texts arrive separately and must not decide these tests.
 const sampleContent: ProjectPageContent = {
-  architecture: {
-    summary: 'Beispiel-Architektur in einem Satz.',
-    parts: ['Frontend', 'API'],
-  },
-  decisions: [{ title: 'Entscheidung A', reason: 'Grund A', price: 'Preis A' }],
-  failure: { title: 'Der Fehler', found: 'Wie er auffiel', changed: 'Was anders wurde' },
+  architecture: 'Beispiel-Architektur in einem Satz.',
+  parts: ['Frontend', 'API'],
+  decision: 'Entscheidung A. Trade-off: Preis A.',
+  failure: 'Fehler und Fix.',
 };
 
 async function renderPage(project: Project, content: ProjectPageContent | null = null) {
@@ -48,30 +46,37 @@ describe('ProjectPage', () => {
   });
 
   it.each([...projects, portfolioProject])(
-    'shows the status line of the list on "$title"',
+    'leaves the state of "$title" to the delivery chain',
     async (project) => {
-      const { signal } = buildDeliveryView(deliveryPlans[project.slug], null);
-      const line = (await renderPage(project)).querySelector('.signal');
-      expect(line?.querySelector(`app-state-badge .state-${signal.state}`)).not.toBeNull();
-      expect(line?.querySelector('app-state-badge')?.textContent?.trim()).toBe(signal.status);
-      expect(line?.querySelector('.signal-when')?.textContent?.trim() ?? '').toBe(signal.when);
+      expect((await renderPage(project)).querySelector('app-state-badge')).toBeNull();
     },
   );
+
+  // Arrows belong to no text, button or link of the page.
+  it.each([...projects, portfolioProject])('shows no arrow on "$title"', async (project) => {
+    const page = await renderPage(project, sampleContent);
+    expect(page.textContent).not.toMatch(/[←→↗›]/);
+  });
+
+  // "Neuro Check-in" must never end a line with "Check-".
+  it('breaks the title between its words only', async () => {
+    const h1 = (await renderPage(bySlug('neuro-check-in'))).querySelector('h1')!;
+    expect(texts(h1.querySelectorAll('.word'))).toEqual(['Neuro', 'Check-in']);
+    expect(h1.textContent?.trim()).toBe('Neuro Check-in');
+  });
 
   it.each(projects)('renders no tech line on "$title"', async (project) => {
     expect((await renderPage(project)).querySelector('.tech')).toBeNull();
   });
 
   it.each(projects)(
-    'has the links of "$title" as buttons, the first one filled',
+    'has the links of "$title", the first one as the filled button',
     async (project) => {
       const links = [...(await renderPage(project)).querySelectorAll('.links a')];
       expect(links.map((link) => link.getAttribute('href'))).toEqual(
         project.links.map((link) => link.url),
       );
-      expect(texts(links.map((link) => link.querySelector('.link-label')!))).toEqual(
-        project.links.map((link) => link.label),
-      );
+      expect(texts(links)).toEqual(project.links.map((link) => link.label));
       expect(links.map((link) => link.classList.contains('button-primary'))).toEqual(
         project.links.map((_link, index) => index === 0),
       );
@@ -112,52 +117,24 @@ describe('ProjectPage', () => {
     ]);
   });
 
-  it('puts the project name above "Wie es gebaut ist" as a kicker hidden from screen readers', async () => {
-    const project = bySlug('vps-plattform');
-    const page = await renderPage(project, sampleContent);
-    const kicker = page.querySelector<HTMLElement>('.how-built .kicker');
-    expect(kicker?.textContent?.trim()).toBe(project.title);
-    expect(kicker?.getAttribute('aria-hidden')).toBe('true');
-    const h2 = page.querySelector('.how-built h2')!;
-    expect(kicker!.compareDocumentPosition(h2) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
   it('takes the content of the real file by default', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     expect(TestBed.inject(PROJECT_PAGE_CONTENT)).toBe(projectPageContent);
   });
 
-  it('shows three cards: architecture, decision and failure', async () => {
+  it('shows architecture, decision and failure as rows, one text each', async () => {
     const page = await renderPage(bySlug('vps-plattform'), sampleContent);
-    expect(texts(page.querySelectorAll('.how-built .card h3'))).toEqual([
-      deliveryTexts.architecture,
-      deliveryTexts.decision,
-      deliveryTexts.failure,
+    const rows = [...page.querySelectorAll('.how-built .row')];
+    expect(rows.map((row) => texts([row.querySelector('h3')!, row.querySelector('p')!]))).toEqual([
+      [deliveryTexts.architecture, sampleContent.architecture],
+      [deliveryTexts.decision, sampleContent.decision],
+      [deliveryTexts.failure, sampleContent.failure],
     ]);
   });
 
-  it('shows the architecture as the summary and then its parts in order', async () => {
+  it('keeps the dot between two parts at the end of the line', async () => {
     const page = await renderPage(bySlug('vps-plattform'), sampleContent);
-    const card = page.querySelector('.card-architecture')!;
-    expect(card.querySelector('p')?.textContent).toContain(sampleContent.architecture.summary);
-    expect(texts(card.querySelectorAll('.parts li'))).toEqual(['Frontend', 'API']);
-  });
-
-  it('shows the decision with title, reason and price', async () => {
-    const page = await renderPage(bySlug('vps-plattform'), sampleContent);
-    const card = page.querySelector('.card-decision')!;
-    const [{ title, reason, price }] = sampleContent.decisions;
-    expect(card.querySelector('h4')?.textContent).toContain(title);
-    expect(texts(card.querySelectorAll('dd'))).toEqual([reason, price]);
-  });
-
-  it('shows the failure with title, found and changed', async () => {
-    const page = await renderPage(bySlug('vps-plattform'), sampleContent);
-    const card = page.querySelector('.card-failure')!;
-    const { title, found, changed } = sampleContent.failure;
-    expect(card.querySelector('h4')?.textContent).toContain(title);
-    expect(texts(card.querySelectorAll('dt'))).toEqual(['Gefunden', 'Geändert']);
-    expect(texts(card.querySelectorAll('dd'))).toEqual([found, changed]);
+    expect(page.querySelector('.how-built .parts')?.textContent).toBe('Frontend\u00a0· API');
   });
 
   it('shows the portfolio page without the content blocks', async () => {
@@ -175,27 +152,28 @@ describe('ProjectPage', () => {
     expect(image?.getAttribute('alt')).toBe('');
   });
 
-  it('shows a placeholder hidden from screen readers without a preview', async () => {
+  it('shows no frame without a preview', async () => {
     const page = await renderPage({ ...bySlug('vps-plattform'), preview: undefined });
-    expect(page.querySelector('img')).toBeNull();
-    expect(page.querySelector('.media .placeholder')?.getAttribute('aria-hidden')).toBe('true');
+    expect(page.querySelector('img, .media')).toBeNull();
+    expect(page.querySelector('.with-image')).toBeNull();
   });
 
   it('leads back to the project list', async () => {
     const back = (await renderPage(bySlug('vps-plattform'))).querySelector('a.back');
     expect(back?.getAttribute('href')).toBe('/#projekte');
-    expect(back?.textContent?.trim()).toBeTruthy();
+    expect(back?.textContent?.trim()).toBe('Zurück zur Projektliste');
   });
 
   it('asks for questions with a mailto link and the project as subject', async () => {
     const project = bySlug('neuro-check-in');
     const page = await renderPage(project);
-    expect(page.querySelector('.ask p')?.textContent?.trim()).toBe('Fragen zu diesem Projekt?');
+    expect(page.querySelector('.ask')?.textContent?.trim()).toBe(
+      'Fragen zu diesem Projekt? Schreib mir',
+    );
     const mail = page.querySelector('.ask a');
     expect(mail?.getAttribute('href')).toBe(
       `mailto:${profile.email}?subject=${encodeURIComponent(project.title)}`,
     );
-    expect(mail?.classList.contains('button-primary')).toBe(true);
     expect(mail?.getAttribute('target')).toBeNull();
   });
 
@@ -210,14 +188,12 @@ describe('ProjectPage', () => {
     ['vps-plattform', 'buildorder'],
     ['buildorder', 'videoflix'],
     [portfolioProject.slug, 'videoflix'],
-  ])('leads from "%s" to "%s" in the nav at the end', async (slug, next) => {
+  ])('leads from "%s" to "%s" at the end', async (slug, next) => {
     const project = [...projects, portfolioProject].find((entry) => entry.slug === slug)!;
-    const nav = (await renderPage(project)).querySelector('nav[aria-label="Projekte"]');
-    expect(nav?.querySelector('a.list-link')?.getAttribute('href')).toBe('/#projekte');
-    const link = nav?.querySelector('a.next');
+    const link = (await renderPage(project)).querySelector('a.next');
     expect(link?.getAttribute('href')).toBe(`/projekte/${next}/`);
-    expect(link?.textContent).toContain('Nächstes Projekt');
-    expect(link?.textContent).toContain(bySlug(next).title);
+    expect(link?.textContent).toBe(bySlug(next).title);
+    expect(link?.parentElement?.textContent).toContain('Nächstes Projekt: ');
   });
 
   it('updates the next project when the same component gets another project', async () => {

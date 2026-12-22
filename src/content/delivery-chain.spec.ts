@@ -162,11 +162,8 @@ describe('buildChainView', () => {
     ]);
   });
 
-  it('dates the chain and counts the repos of the code station', () => {
-    const chain = chainOf(videoflixStatus());
-
-    expect(chain.stand).toBe('Stand 06.11., 01:58');
-    expect(chain.repoCount).toBe(3);
+  it('dates the chain', () => {
+    expect(chainOf(videoflixStatus()).stand).toBe('Stand 06.11., 01:58');
   });
 
   it('shows one short value per station', () => {
@@ -182,12 +179,11 @@ describe('buildChainView', () => {
     ]);
   });
 
-  it('takes state, sentence and transition from the delivery view', () => {
+  it('takes state and sentence from the delivery view', () => {
     const code = station(videoflixStatus(), 'Code');
 
     expect(code.state).toBe('verified');
     expect(code.sentence).toBe('Der Code ist öffentlich, main ist per Ruleset geschützt.');
-    expect(code.toNext).toBe('CI');
   });
 
   it('lists one row per repo with a run link per workflow', () => {
@@ -490,7 +486,6 @@ describe('buildChainView', () => {
       const measured = chain.stations.filter((_, index) => isMeasured(each.steps[index]));
 
       expect(chain.stand).toBeNull();
-      expect(chain.repoCount).toBe(0);
       expect(measured.every((entry) => entry.state !== 'verified')).toBe(true);
       expect(measured.every((entry) => entry.table === null && entry.verify === null)).toBe(true);
     }

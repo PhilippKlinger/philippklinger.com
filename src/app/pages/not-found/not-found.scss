@@ -1,0 +1,16 @@
+@use 'patterns';
+
+h1 {
+  @include patterns.page-title;
+  margin-top: var(--space-md);
+}
+
+p {
+  @include patterns.prose;
+  margin-top: var(--space-md);
+}
+
+a {
+  @include patterns.button;
+  margin-top: var(--space-lg);
+}

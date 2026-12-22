@@ -28,7 +28,6 @@ export interface DeliveryLink {
 
 export interface MeasuredStep {
   name: string;
-  arrowToNext?: string;
   /** Staging can combine deployRun and live. */
   sources: StepSource[];
   setUp: boolean;
@@ -48,7 +47,6 @@ export interface MeasuredStep {
 
 export interface FixedStep {
   name: string;
-  arrowToNext?: string;
   state: 'verified' | 'private';
   sentence: string;
   event?: string;
@@ -68,7 +66,6 @@ export interface DeliveryPlan {
 
 export interface DeliveryStepView {
   name: string;
-  arrowToNext: string | null;
   state: StepState;
   sentence: string;
 }
@@ -314,7 +311,6 @@ function measuredView(step: MeasuredStep, status: Status): DeliveryStepView {
   const state = settledState(proven, step, hasPublicLink(step, status));
   return {
     name: step.name,
-    arrowToNext: step.arrowToNext ?? null,
     state,
     sentence: sentenceOf(state, step, status),
   };
@@ -325,7 +321,6 @@ export const isMeasured = (step: DeliveryStepPlan): step is MeasuredStep => 'sou
 function fixedView(step: FixedStep): DeliveryStepView {
   return {
     name: step.name,
-    arrowToNext: step.arrowToNext ?? null,
     state: step.state,
     sentence: step.sentence,
   };
