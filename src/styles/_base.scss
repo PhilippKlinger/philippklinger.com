@@ -9,7 +9,6 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-text);
@@ -121,12 +120,12 @@ img {
   background: var(--color-surface);
 }
 
-// Visible only when focused with the keyboard.
+// Visible only when focused with the keyboard, then above the header (z-index 10 in app.scss).
 .skip-link {
   position: absolute;
   top: var(--space-sm);
   left: var(--space-sm);
-  z-index: 10;
+  z-index: 11;
   padding: var(--space-xs) var(--space-sm);
   background: var(--color-accent);
   color: var(--color-bg);

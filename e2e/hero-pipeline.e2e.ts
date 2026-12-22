@@ -75,7 +75,7 @@ const titleHeight = (page: Page) =>
   page.locator('.hero .title').evaluate((title) => title.getBoundingClientRect().height);
 // The longest pair the chain can show: a red station and a refresh that failed.
 const LONGEST_TITLE =
-  'How this site is built and run: Gestoppt bei Tests & Security, Production bleibt auf ' +
+  'So wird diese Seite gebaut und betrieben: Gestoppt bei Tests & Security, Production bleibt auf ' +
   'abc1234. Der aktuelle Stand ist gerade nicht abrufbar.';
 const desktopOnly = (testInfo: TestInfo) =>
   test.skip(testInfo.project.name !== 'desktop', 'Breiten stellt der Test selbst ein');
@@ -182,7 +182,7 @@ test.describe('Zustände', () => {
     // Wait for the failed refresh: its own notice must not add a second sentence.
     await expect(page.locator('app-project-list [role="status"]')).not.toBeEmpty();
     await expect(page.locator('.hero .title')).toHaveText(
-      'How this site is built and run: Dieser Stand ist gerade nicht abrufbar.',
+      'So wird diese Seite gebaut und betrieben: Dieser Stand ist gerade nicht abrufbar.',
     );
     await expect(page.locator('.hero [data-state="done"]')).toHaveCount(0);
     await expect(page.locator('.hero .value a')).toHaveText([
@@ -295,7 +295,9 @@ test.describe('Frames', () => {
   test('[H1] keine Daten: die Kette steht ohne Frames', async ({ page }) => {
     await page.route('**/status.json', (route) => route.fulfill({ status: 500, body: 'error' }));
     await page.goto('/');
-    await expect(pause(page)).toBeVisible();
+    // Wait for the failed refresh, so the state is the final one.
+    await expect(page.locator('app-project-list [role="status"]')).not.toBeEmpty();
+    await expect(pause(page), 'nichts anzuhalten').toHaveCount(0);
     await expectNoFrames(page);
   });
 
@@ -303,8 +305,8 @@ test.describe('Frames', () => {
     await openWith(page, (status) => {
       status.code.signals.repos[0].mergedPullRequests = null;
     });
-    await expect(pause(page)).toBeVisible();
     await expect(station(page).first().locator('.value')).toHaveText('—');
+    await expect(pause(page), 'nichts anzuhalten').toHaveCount(0);
     await expectNoFrames(page);
   });
 });
@@ -457,8 +459,10 @@ test.describe('Aufbau', () => {
         await arrived;
         await serve(route);
       });
+      const requested = page.waitForRequest('**/status.json');
       await page.goto('/');
-      await expect(pause(page)).toBeVisible();
+      // The page asks after hydration.
+      await requested;
       await page.evaluate(() => document.fonts.ready);
       const before = await titleHeight(page);
       release();

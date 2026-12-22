@@ -10,7 +10,6 @@ import {
   untracked,
 } from '@angular/core';
 import { DeliveryStatus } from '../../../../delivery/delivery-status';
-import { MotionPause } from '../../../../layout/motion-pause';
 import { buildHeroPipeline, HeroPipeline } from '../../../../../content/hero-pipeline';
 import {
   heroCycleMs,
@@ -37,9 +36,8 @@ export class HeroPipelineView {
   private readonly status = inject(DeliveryStatus);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly motion = inject(MotionPause);
 
-  protected readonly paused = this.motion.paused;
+  protected readonly paused = signal(false);
   protected readonly pipeline = computed(() =>
     buildHeroPipeline(this.status.snapshot('portfolio', this.destroyRef)()),
   );
@@ -50,8 +48,7 @@ export class HeroPipelineView {
     this.pipeline().stations.some((station) => station.state === 'failed'),
   );
   // Stays false in the prerender and without JavaScript: both show the end state.
-  // The pause control follows this, not the run: the haze also moves when the run stands still.
-  protected readonly moving = signal(false);
+  private readonly moving = signal(false);
   protected readonly looping = computed(() => this.moving() && runs(this.pipeline()));
   // Only a change of state goes into the signal; nothing here may render per frame.
   protected readonly frame = signal<HeroFrame | null>(null);
@@ -76,7 +73,7 @@ export class HeroPipelineView {
   }
 
   protected togglePause(): void {
-    this.motion.toggle();
+    this.paused.update((paused) => !paused);
   }
 
   private start(): void {
@@ -159,7 +156,7 @@ export class HeroPipelineView {
     const pipeline = this.pipeline();
     const fresh = this.takeNew(pipeline);
     // Decision (b): the pause shows the end state; the elapsed time stays, so play goes on from it.
-    if (this.motion.paused() || !runs(pipeline)) {
+    if (this.paused() || !runs(pipeline)) {
       this.showEndState();
       return false;
     }

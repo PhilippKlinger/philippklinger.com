@@ -66,6 +66,11 @@ for (const path of pages) {
       const skip = page.getByRole('link', { name: 'Zum Inhalt springen' });
       await expect(skip).toBeFocused();
       await expect(skip).toBeInViewport();
+      const onTop = await skip.evaluate((link) => {
+        const { left, top, width, height } = link.getBoundingClientRect();
+        return document.elementFromPoint(left + width / 2, top + height / 2) === link;
+      });
+      expect(onTop, 'der Header verdeckt den Skip-Link').toBe(true);
       await page.keyboard.press('Enter');
       await expect(page.locator('main')).toBeFocused();
     });
@@ -182,6 +187,19 @@ test('[Hosting] unbekannte Adresse liefert Status 404 mit Weg zur Startseite', a
   expect(response?.status()).toBe(404);
   await expect(page.locator('h1')).toHaveText('Seite nicht gefunden');
   await expect(page.locator('main a[href="/"]')).toBeVisible();
+});
+
+test('auf einer kurzen Seite steht der Footer am unteren Rand', async ({ page }) => {
+  await page.goto('/gibt-es-nicht/');
+  await page.evaluate(() => document.fonts.ready);
+  // The document is at least as high as the screen, so nothing may follow the footer.
+  const below = await page
+    .locator('app-footer')
+    .evaluate(
+      (footer) =>
+        document.documentElement.scrollHeight - scrollY - footer.getBoundingClientRect().bottom,
+    );
+  expect(Math.abs(below), 'Leerraum unter dem Footer').toBeLessThanOrEqual(1);
 });
 
 // Apache compresses text with mod_deflate; the .htaccess (ci/deploy) must keep it on.

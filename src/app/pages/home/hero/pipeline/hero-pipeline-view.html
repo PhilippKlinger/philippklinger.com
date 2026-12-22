@@ -7,16 +7,16 @@
 >
   <div class="head">
     <p class="title">
-      <span lang="en">How this site is built and run:</span>
+      <span i18n>So wird diese Seite gebaut und betrieben:</span>
       @if (pipeline().note; as note) {
         &ngsp;<span class="note" [class.alert]="failed()">{{ note }}</span>
       }
       @if (stale(); as notice) {
-        &ngsp;<span class="note">{{ notice }}</span>
+        &ngsp;<span class="note stale">{{ notice }}</span>
       }
     </p>
-    @if (moving()) {
-      <!-- The control also stops the haze. A toggle keeps its name (WAI-ARIA APG). -->
+    @if (looping()) {
+      <!-- A toggle keeps its name (WAI-ARIA APG). -->
       <button
         class="pause"
         type="button"

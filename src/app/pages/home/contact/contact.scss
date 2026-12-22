@@ -8,6 +8,7 @@
 
 .intro {
   margin-top: var(--space-md);
+  font-size: var(--text-prose);
   color: var(--color-text-muted);
 }
 
@@ -20,7 +21,6 @@
 .channels {
   display: grid;
   gap: var(--space-sm);
-  align-content: center;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -35,8 +35,18 @@
 }
 
 @include bp.from(tablet) {
+  // The section is about one screen high (_base.scss). Text and links stay one block in the
+  // middle of it; spread over that height they would read as two unrelated parts.
   .contact {
     grid-template-columns: 1fr 1fr;
     gap: var(--space-xl);
+    align-content: center;
+    align-items: center;
+    padding-bottom: 0;
+  }
+
+  .channels {
+    padding-left: var(--space-xl);
+    border-left: var(--border-width) solid var(--color-line);
   }
 }

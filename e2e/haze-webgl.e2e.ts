@@ -1,6 +1,12 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { expectBehindContent, expectOneDecorativeLayer } from './support/haze';
-import { countFrames, expectFramesRunning, expectNoFrames } from './support/motion';
+import { hazeTime } from '../src/app/layout/haze/haze-motion';
+import {
+  expectBehindContent,
+  expectOneDecorativeLayer,
+  lineSteps,
+  paintHaze,
+  visibleShare,
+} from './support/haze';
 
 // The only tests with WebGL: a software GPU gives a real context even with
 // failIfMajorPerformanceCaveat. Reaching the "slow" state takes 120 frames, so about
@@ -20,8 +26,11 @@ declare global {
   }
 }
 
-// Far above the grain of 1.5 steps per channel, far below the measured gain of 20.
+// Far above the grain of 1.5 steps per channel, below the measured gain of 12 to 26.
 const POINTER_GAIN = 8;
+
+// Even grain stays near 0.1 steps from line to line, the stripes reached 0.4 to 1.3.
+const EVEN_GRAIN = 0.2;
 
 const desktopOnly = (testInfo: TestInfo) =>
   test.skip(testInfo.project.name !== 'desktop', 'SwiftShader nur auf einer Breite');
@@ -237,39 +246,50 @@ test('[AK9] wird Bewegung abgeschaltet, bleibt das Standbild', async ({ page }, 
   expect(await backdropBrightness(page), 'das Standbild ist gezeichnet').toBeGreaterThan(15);
 });
 
-test('[WCAG 2.2.2] der Pause-Knopf des Hero hält auch den Haze an', async ({ page }, testInfo) => {
+// The control is there to read the pipeline in peace; the haze only follows "reduced motion".
+test('der Pause-Knopf hält nur die Pipeline an, der Haze läuft weiter', async ({
+  page,
+}, testInfo) => {
   desktopOnly(testInfo);
   await page.setViewportSize({ width: 600, height: 400 });
   await page.goto('/');
   await expect(haze(page)).toHaveAttribute('data-haze-state', 'running');
 
-  const pause = page.locator('.hero .pause');
-  await pause.click();
-  await waitForFrames(page, 2);
-  // The grain changes about 12 times a second, so 30 frames would show in the picture.
-  const still = await picture(page);
+  await page.locator('.hero .pause').click();
+  await expect(page.locator('.hero .pipe')).toHaveClass(/paused/);
+  // Without the content only the haze is left to change the picture. Not "display: none": the
+  // footer sets its own display, so it would stay and cover the small window.
+  await page.addStyleTag({ content: 'app-header, main, app-footer { visibility: hidden; }' });
+  const before = await picture(page);
+  // The grain alone changes several times in 30 frames.
   await waitForFrames(page, 30);
-  expect(still.equals(await picture(page)), 'keine Frames mehr').toBe(true);
+  expect(before.equals(await picture(page)), 'der Haze bewegt sich').toBe(false);
   await expectStillRunning(page, 'in der Pause');
-
-  await pause.click();
-  await waitForFrames(page, 30);
-  expect(still.equals(await picture(page)), 'läuft weiter').toBe(false);
 });
 
-test('[WCAG 2.2.2] in der Pause fragt der Haze keine Frames an', async ({ page }, testInfo) => {
+// The grain once added the growing time to the pixel position. After a few minutes the GPU had no
+// digits left for the neighbour of a pixel, and the grain fell into vertical stripes.
+test('die Körnung bleibt gleichmäßig, auch wenn der Tab lange offen ist', async ({
+  page,
+}, testInfo) => {
   desktopOnly(testInfo);
-  await countFrames(page);
-  await page.setViewportSize({ width: 600, height: 400 });
-  await page.goto('/');
-  await expect(haze(page)).toHaveAttribute('data-haze-state', 'running');
+  for (const minutes of [0, 5, 15, 30, 24 * 60]) {
+    const { columns, rows } = lineSteps(await paintHaze(page, minutes * 60_000));
+    expect(columns, `senkrechte Streifen nach ${minutes} min`).toBeLessThan(EVEN_GRAIN);
+    expect(rows, `waagerechte Streifen nach ${minutes} min`).toBeLessThan(EVEN_GRAIN);
+  }
+});
 
-  const pause = page.locator('.hero .pause');
-  await pause.click();
-  await expectNoFrames(page);
-  await pause.click();
-  await expectFramesRunning(page);
-  await expectStillRunning(page, 'nach der Pause');
+// It once showed on 4 to 31 % of the page in this time and faded in an open tab, now on about half.
+test('der Haze ist vom ersten Bild an zu sehen, auch nach einem Tag', async ({
+  page,
+}, testInfo) => {
+  desktopOnly(testInfo);
+  const day = 24 * 60 * 60_000;
+  for (const now of [0, 5_000, 10_000, 15_000, 20_000, 25_000, day]) {
+    const share = visibleShare(await paintHaze(page, hazeTime(now)));
+    expect(share, `sichtbare Fläche nach ${now / 1000} s`).toBeGreaterThan(0.4);
+  }
 });
 
 test('[AK9] nach Kontextverlust bleibt die statische Ebene', async ({ page }, testInfo) => {

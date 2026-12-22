@@ -2,6 +2,7 @@ import {
   driftTarget,
   ease,
   frameTime,
+  hazeTime,
   isTooSlow,
   pointerEnergy,
   pollUntil,
@@ -45,6 +46,32 @@ describe('driftTarget', () => {
       expect(x).toBeLessThan(1000);
       expect(y).toBeGreaterThan(0);
       expect(y).toBeLessThan(500);
+    }
+  });
+});
+
+describe('hazeTime', () => {
+  const HOUR = 3_600_000;
+
+  it('starts at the dense place, also for the still picture', () => {
+    expect(hazeTime(0)).toBe(210_000);
+  });
+
+  it('runs at the pace of the clock after loading', () => {
+    expect(hazeTime(1_000) - hazeTime(0)).toBeCloseTo(1000, -2);
+  });
+
+  it('never leaves the measured stretch, however long the tab stays open', () => {
+    for (let now = 0; now < 72 * HOUR; now += 7_000) {
+      expect(hazeTime(now)).toBeGreaterThanOrEqual(180_000);
+      expect(hazeTime(now)).toBeLessThanOrEqual(240_000);
+    }
+  });
+
+  it('never jumps: no frame moves the haze further than the time that passed', () => {
+    const frame = 1000 / 60;
+    for (let now = 0; now < HOUR; now += frame) {
+      expect(Math.abs(hazeTime(now + frame) - hazeTime(now))).toBeLessThanOrEqual(frame + 1e-6);
     }
   });
 });
