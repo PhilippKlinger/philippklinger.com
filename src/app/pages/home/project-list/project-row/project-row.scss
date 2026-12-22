@@ -200,12 +200,17 @@ h3 {
     white-space: nowrap;
   }
 
-  // In stacked rows the hidden text would leave an empty line, so it shares the tech line.
-  .cta {
-    grid-area: tech;
-    min-height: 0;
+  // In stacked rows the hidden text would leave an empty line, so it shares the tech line. Not in
+  // a window as narrow as a phone: there the line belongs to "Mehr".
+  @include bp.from(tablet) {
+    .cta {
+      grid-area: tech;
+      min-height: 0;
+    }
+  }
 
-    @include bp.from(card) {
+  @include bp.from(card) {
+    .cta {
       grid-area: cta;
     }
   }

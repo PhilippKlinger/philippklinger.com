@@ -563,6 +563,19 @@ test.describe('Handy: Details einklappbar', () => {
     }
   });
 
+  test('[c] im schmalen Fenster mit Maus steht „Mehr“ unter dem Titel', async ({
+    page,
+  }, testInfo) => {
+    onlyIn(testInfo, 'desktop');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openList(page);
+    for (const item of await items(page).all()) {
+      const title = (await item.locator('h3').boundingBox())!;
+      const summary = (await item.locator('summary').boundingBox())!;
+      expect(summary.y).toBeGreaterThanOrEqual(title.y + title.height);
+    }
+  });
+
   test('[c] Tippen auf den Link öffnet das Projekt, nicht „Mehr“', async ({ page }, testInfo) => {
     onlyIn(testInfo, 'mobile');
     await openList(page);
