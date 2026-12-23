@@ -14,7 +14,6 @@ import {
 } from '@angular/core';
 import {
   parseStatusDocument,
-  pickNewerSnapshot,
   pickProjectSnapshot,
   ProjectSnapshot,
   shownTime,
@@ -59,7 +58,8 @@ export class DeliveryStatus {
   });
 
   /**
-   * Snapshot of one project: from the prerender first, then the newer one from /status.json.
+   * Snapshot of one project: from the prerender first, then the one from /status.json. The file
+   * always wins, even when it is older: the prerender was measured before its own deploy.
    * With a page the project counts for the notice only until that page is destroyed.
    */
   snapshot(project: ProjectKey, page?: DestroyRef): Signal<ProjectSnapshot | null> {
@@ -86,9 +86,8 @@ export class DeliveryStatus {
   private initialSnapshot(project: ProjectKey): ProjectSnapshot | null {
     const key = makeStateKey<ProjectSnapshot | null>(`status-snapshot-${project}`);
     const fromBuild = pickProjectSnapshot(this.buildDocument, project);
-    if (fromBuild) this.transferState.set(key, fromBuild);
-    const handedOver = this.transferState.get(key, null);
-    return pickNewerSnapshot(handedOver, pickProjectSnapshot(this.fetched, project));
+    if (fromBuild) this.transferState.set(key, { ...fromBuild, prerendered: true });
+    return pickProjectSnapshot(this.fetched, project) ?? this.transferState.get(key, null);
   }
 
   // Cards ask from a computed, and render hooks must not be registered in a reactive context.
@@ -102,7 +101,7 @@ export class DeliveryStatus {
   private async refresh(): Promise<void> {
     this.fetched = await fetchStatusDocument();
     for (const [project, current] of this.snapshots) {
-      current.set(pickNewerSnapshot(current(), pickProjectSnapshot(this.fetched, project)));
+      current.set(pickProjectSnapshot(this.fetched, project) ?? current());
     }
     this.refreshed.set(this.fetched !== null);
   }

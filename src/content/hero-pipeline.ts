@@ -246,6 +246,19 @@ function waitingPipeline(facts: Facts): HeroPipeline {
   };
 }
 
+/**
+ * Measured before its own deploy: only what is proven is shown. Production and Monitoring stay
+ * open and nothing is called red or missing, the browser loads the live state.
+ */
+function prerenderedPipeline({ chain }: Facts, stop: number): HeroPipeline {
+  const proven = stop < 0 ? chain.length : stop;
+  const stations = chain.map(({ name, value }, index) =>
+    index < proven ? station(name, 'done', value) : station(name, 'held', DASH),
+  );
+  const tail = [station('Production', 'held', DASH), station('Monitoring', 'held', DASH)];
+  return { stations: [...stations, ...tail], reached: proven - 1, note: null, still: false };
+}
+
 const monitoringState = (up: boolean | null): HeroStationState =>
   up === null ? 'held' : up ? 'done' : 'failed';
 
@@ -270,6 +283,7 @@ export function buildHeroPipeline(snapshot: ProjectSnapshot | null): HeroPipelin
   if (!snapshot) return stillPipeline();
   const facts = readFacts(snapshot.status);
   const stop = facts.chain.findIndex((item) => item.verdict !== 'done');
+  if (snapshot.prerendered) return prerenderedPipeline(facts, stop);
   if (stop >= 0) return stoppedPipeline(facts, stop);
   return runsPreview(facts) ? finishedPipeline(facts) : waitingPipeline(facts);
 }

@@ -8,7 +8,6 @@ import {
   isStale,
   MeasuredStep,
   parseStatusDocument,
-  pickNewerSnapshot,
   pickProjectSnapshot,
   ProjectSnapshot,
   shownTime,
@@ -1058,6 +1057,40 @@ function replaced(document: StatusDocument, path: string[], value: unknown): Sta
   return copy;
 }
 
+// The prerender is measured before its own deploy: what it says about live is outdated once served.
+describe('prerendered snapshot', () => {
+  const prerendered = (steps: MeasuredStep[], status: ProjectStatus) =>
+    buildDeliveryView(
+      { runningLabel: 'Live', steps },
+      { ...snapshotOf(status), prerendered: true },
+    );
+
+  it.each<[string, StepSource[], Change]>([
+    ['a live commit that deviates', ['live'], liveAhead],
+    ['a live commit that matches', ['live'], () => undefined],
+    ['live next to a deploy run', ['live', 'deployRun'], withDeployRun],
+    ['a monitor that is down', ['stability'], monitorDown],
+    ['monitors that are up', ['stability'], () => undefined],
+  ])('leaves %s to the browser', (_name, sources, change) => {
+    const [view] = prerendered([step(sources)], provenStatus(change)).steps;
+    expect(view.state).toBe('pending');
+    expect(view.sentence).toBe('Den aktuellen Stand lädt die Seite live im Browser.');
+  });
+
+  it.each<StepSource>(['code', 'checks', 'supplyChain', 'restore'])(
+    'keeps the dated proof of "%s"',
+    (source) => {
+      expect(prerendered([step([source])], provenStatus()).steps[0].state).toBe('verified');
+    },
+  );
+
+  it('claims neither "running" nor a deviation in the signal', () => {
+    const steps = [step(['checks']), step(['live']), step(['stability'])];
+    expect(prerendered(steps, provenStatus()).signal.status).toBe('CI grün');
+    expect(prerendered(steps, provenStatus(liveAhead)).signal.status).toBe('CI grün');
+  });
+});
+
 describe('pickProjectSnapshot', () => {
   it('keeps only the project of the page', () => {
     const videoflix = healthyStatus();
@@ -1092,23 +1125,6 @@ describe('isStale', () => {
 
   it('flags older data', () => {
     expect(isStale(time, new Date('2026-11-06T12:00:01Z'))).toBe(true);
-  });
-});
-
-describe('pickNewerSnapshot', () => {
-  const older: ProjectSnapshot = { generatedAt: '2026-11-05T12:00:00Z', status: healthyStatus() };
-  const newer: ProjectSnapshot = { generatedAt: '2026-11-06T12:00:00Z', status: healthyStatus() };
-
-  it('takes the newer status and keeps the current one otherwise', () => {
-    expect(pickNewerSnapshot(older, newer)).toBe(newer);
-    expect(pickNewerSnapshot(newer, older)).toBe(newer);
-    expect(pickNewerSnapshot(older, older)).toBe(older);
-  });
-
-  it('takes what is there when one side is missing', () => {
-    expect(pickNewerSnapshot(null, newer)).toBe(newer);
-    expect(pickNewerSnapshot(older, null)).toBe(older);
-    expect(pickNewerSnapshot(null, null)).toBeNull();
   });
 });
 
@@ -1163,6 +1179,7 @@ describe('deliveryTexts', () => {
       unavailable: 'Nicht abrufbar',
       notSetUp: 'Noch nicht eingerichtet',
       private: 'Code privat',
+      pending: '—',
     });
   });
 });

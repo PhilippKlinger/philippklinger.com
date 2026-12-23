@@ -80,6 +80,21 @@ describe('projects', () => {
     ]);
   });
 
+  it('backs the eval result with its report', () => {
+    const platform = projects.find((project) => project.slug === 'vps-plattform');
+    expect(platform?.summaryProof).toEqual({
+      label: '22 von 23 Fällen',
+      url: 'https://github.com/PhilippKlinger/vps-incident-assistant/blob/main/evals/reports/2026-11-12-sonnet-4-6.md',
+    });
+  });
+
+  it.each(projects.filter((project) => project.summaryProof))(
+    'the summary of "$title" names what its proof links',
+    ({ summary, summaryProof }) => {
+      expect(summary.split(summaryProof!.label)).toHaveLength(2);
+    },
+  );
+
   it('no longer shows Conduit or links its report (plan VPS platform, E8)', () => {
     expect(JSON.stringify(projects)).not.toMatch(/conduit/i);
   });
@@ -130,7 +145,7 @@ describe('projects', () => {
     ],
     [
       'vps-plattform',
-      'Produktivbetrieb auf einem VPS mit Docker Compose, Caddy und Uptime Kuma, Konfiguration versioniert in Git. Fällt ein Dienst aus, öffnet ein Incident-Assistent ein GitHub-Issue und benennt per LLM (Amazon Bedrock) die wahrscheinlich auslösende Änderung. In den Evals lag er in 22 von 23 Fällen richtig.',
+      'Produktivbetrieb auf einem VPS mit Docker Compose, Caddy und Uptime Kuma. Compose-Dateien und Caddy-Konfiguration sind in Git versioniert. Fällt ein Dienst aus, öffnet ein Incident-Assistent ein GitHub-Issue und benennt per LLM (Amazon Bedrock) die wahrscheinlich auslösende Änderung. In den Evals lag er in 22 von 23 Fällen richtig.',
     ],
     [
       'buildorder',

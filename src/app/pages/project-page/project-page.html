@@ -8,7 +8,9 @@
           <span class="word">{{ word }}</span>&ngsp;
         }
       </h1>
-      <p class="summary">{{ project().summary }}</p>
+      <!-- One line, so no space is added around the link. -->
+      <!-- prettier-ignore -->
+      <p class="summary">{{ summary().before }}@if (project().summaryProof; as proof) {<a [href]="proof.url">{{ proof.label }}</a>}{{ summary().after }}</p>
       @if (project().links.length > 0) {
         <ul class="links">
           @for (link of project().links; track link.url; let first = $first) {

@@ -55,6 +55,13 @@ describe('DeliveryStatus', () => {
     expect(snapshot?.status.code.reachable).toBe(true);
   });
 
+  // Measured before its own deploy: the views must know that it says nothing about live.
+  it('marks the snapshot of the build as prerendered, also for the browser', () => {
+    expect(serviceWithBuild().snapshot('videoflix')()?.prerendered).toBe(true);
+    const handedOver = TestBed.inject(TransferState).get(keyOf('videoflix'), null);
+    expect(handedOver?.prerendered).toBe(true);
+  });
+
   it('writes only the requested project into the transfer state', () => {
     serviceWithBuild().snapshot('videoflix');
     const state = TestBed.inject(TransferState);

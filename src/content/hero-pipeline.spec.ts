@@ -250,6 +250,34 @@ describe('buildHeroPipeline', () => {
     });
   });
 
+  // Measured before its own deploy, so the page must not say what is online or what is missing.
+  describe('in the prerender', () => {
+    const prerendered = (change?: (draft: ProjectStatus) => void): HeroPipeline =>
+      buildHeroPipeline({
+        generatedAt: '2026-11-06T00:58:11.069Z',
+        status: status(change),
+        prerendered: true,
+      });
+
+    it('leaves Production and Monitoring open, without a note', () => {
+      const view = prerendered((draft) => (run(draft, 'Deploy preview').headSha = NEWER_SHA));
+      expect(states(view)).toEqual(['done', 'done', 'done', 'done', 'held', 'held']);
+      expect(texts(view).slice(4)).toEqual(['—', '—']);
+      expect(view.reached).toBe(3);
+      expect(view.note).toBeNull();
+      expect(view.still).toBe(false);
+    });
+
+    // The last finished preview deploy belongs to the commit before this one.
+    it.each(['failure', null])('claims nothing from a check that ended with %s', (conclusion) => {
+      const view = prerendered((draft) => (run(draft, 'Deploy preview').conclusion = conclusion));
+      expect(states(view)).toEqual(['done', 'done', 'done', 'held', 'held', 'held']);
+      expect(texts(view)[3]).toBe('—');
+      expect(view.reached).toBe(2);
+      expect(view.note).toBeNull();
+    });
+  });
+
   describe('missing data', () => {
     it('stands still without a status, with no state word and no check', () => {
       const view = buildHeroPipeline(null);

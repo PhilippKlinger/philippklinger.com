@@ -179,6 +179,22 @@ describe('buildChainView', () => {
     ]);
   });
 
+  it('shows a dash and no table for live and monitoring in the prerender', () => {
+    const snapshot = { generatedAt, status: videoflixStatus(), prerendered: true };
+    const { stand, stations } = buildChainView(plan, snapshot);
+
+    expect(stand).toBe('Stand 06.11., 01:58');
+    expect(stations.map((entry) => entry.value)).toEqual([
+      '121 merged PRs',
+      '4 von 4 grün',
+      '2 Builds attestiert',
+      '—',
+      '—',
+      'bestanden',
+    ]);
+    expect(stations.slice(3, 5).map((entry) => entry.table)).toEqual([null, null]);
+  });
+
   it('takes state and sentence from the delivery view', () => {
     const code = station(videoflixStatus(), 'Code');
 

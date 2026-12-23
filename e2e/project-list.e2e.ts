@@ -80,7 +80,11 @@ const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toI
  * so the transfer state of the page is filled here, the service in the browser runs unchanged.
  */
 async function handOverSnapshot(page: Page, document: StatusFile): Promise<void> {
-  const snapshot = { generatedAt: document.generatedAt, status: document.projects['videoflix'] };
+  const snapshot = {
+    generatedAt: document.generatedAt,
+    status: document.projects['videoflix'],
+    prerendered: true,
+  };
   const anchor = '{"__nghData__"';
   await page.route('/', async (route) => {
     const response = await route.fetch();
@@ -713,7 +717,7 @@ test.describe('Status im Browser', () => {
     await expect(signal(page, 'Videoflix')).toHaveText('CI grün');
   });
 
-  test('[Spec 6.1] ein älterer Stand aus status.json verdrängt den vorgerenderten nicht', async ({
+  test('[Spec 6.1] auch ein älterer Stand aus status.json gewinnt gegen den vorgerenderten', async ({
     page,
   }) => {
     const requests = await serveStatus(
@@ -727,7 +731,7 @@ test.describe('Status im Browser', () => {
     await page.goto('/');
     await expect.poll(() => requests).toHaveLength(1);
     await page.waitForLoadState('networkidle');
-    await expect(signal(page, 'Videoflix')).toHaveText('CI grün');
+    await expect(signal(page, 'Videoflix')).toHaveText('CI rot');
   });
 
   // Rollout: until the next status.yml run the server serves the file of the old collector.

@@ -190,6 +190,7 @@ h2 {
 }
 
 [data-state='unavailable'],
+[data-state='pending'],
 [data-state='notSetUp'] {
   .node {
     border-color: var(--color-line-muted);
@@ -197,6 +198,7 @@ h2 {
 }
 
 [data-state='unavailable'],
+[data-state='pending'],
 [data-state='notSetUp'],
 [data-state='private'] {
   .value {
