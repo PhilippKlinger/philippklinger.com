@@ -9,6 +9,12 @@ name: Status
 on:
   schedule:
     - cron: '17 * * * *'
+  # A deploy changes what is live, and the schedule can lag for hours: without this the site would
+  # name the previous commit until then. Runs the code of main, never anything from the deploy run.
+  workflow_run:
+    workflows: [Deploy]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -21,7 +27,10 @@ jobs:
   # failed: a real outage has to show on the site.
   collect:
     name: Collect status
-    if: github.ref == 'refs/heads/main'
+    # A rejected or failed deploy has put nothing new online.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs: &collect-outputs
