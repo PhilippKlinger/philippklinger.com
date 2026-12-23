@@ -81,6 +81,7 @@ const VALUE_WITHOUT_DATA: Partial<Record<StepState, string>> = {
   notSetUp: 'noch nicht eingerichtet',
   unavailable: NO_DATA,
   private: 'Code privat',
+  pending: '—',
 };
 // A half-filled node next to "nicht abrufbar" would contradict itself.
 const PARTIAL_WITHOUT_VALUE = 'teilweise verifiziert';

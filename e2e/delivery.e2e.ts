@@ -51,7 +51,7 @@ function markWithPullRequests(document: StatusDocument, merged: number): void {
  */
 async function serveBuildSnapshot(page: Page, change: Change): Promise<void> {
   const { generatedAt, projects } = statusDocument(change);
-  const snapshot = { generatedAt, status: projects.videoflix };
+  const snapshot = { generatedAt, status: projects.videoflix, prerendered: true };
   await page.route('**/projekte/videoflix/', async (route) => {
     const response = await route.fetch();
     const html = (await response.text()).replace(
@@ -519,7 +519,7 @@ test.describe('Abruf von /status.json', () => {
     await expect(notice(page)).toBeEmpty();
   });
 
-  test('[Spec 6.1] der Stand der Seite bleibt, wenn die Datei älter ist', async ({ page }) => {
+  test('[Spec 6.1] die Datei gewinnt auch, wenn sie älter ist als der Build', async ({ page }) => {
     await serveBuildSnapshot(page, (document) => {
       document.generatedAt = new Date(Date.now() - 2 * DAY_MS).toISOString();
       markWithPullRequests(document, 1000);
@@ -529,9 +529,22 @@ test.describe('Abruf von /status.json', () => {
       markWithPullRequests(document, 2000);
     });
     await page.goto('/projekte/videoflix/');
-    // The notice appears only after the request is done, so the file had its chance by then.
+    // The build is measured before its own deploy, so only the file says what is live.
+    await expect(valueOf(page, 'Code')).toHaveText('2000 merged PRs');
+    await expect(valueOf(page, 'Deployment')).not.toHaveText('—');
     await expect(notice(page)).toHaveText(stale);
+  });
+
+  test('ohne Datei bleibt der Build-Stand, Deployment und Monitoring bleiben neutral', async ({
+    page,
+  }) => {
+    await serveBuildSnapshot(page, (document) => markWithPullRequests(document, 1000));
+    await page.route('**/status.json', (route) => route.fulfill({ status: 500, body: 'error' }));
+    await page.goto('/projekte/videoflix/');
+    await expect(notice(page)).toHaveText(refreshFailed);
     await expect(valueOf(page, 'Code')).toHaveText('1000 merged PRs');
+    await expect(valueOf(page, 'Deployment')).toHaveText('—');
+    await expect(valueOf(page, 'Monitoring')).toHaveText('—');
   });
 
   for (const [name, respond] of [

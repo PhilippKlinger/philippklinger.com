@@ -1,7 +1,12 @@
+import { makeStateKey, TransferState } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { buildChainView } from '../../../../content/delivery-chain';
 import { deliveryPlans } from '../../../../content/delivery-plans';
-import { DeliveryPlan, deliveryTexts } from '../../../../content/software-delivery';
+import {
+  DeliveryPlan,
+  deliveryTexts,
+  ProjectSnapshot,
+} from '../../../../content/software-delivery';
 import { ProjectStatus, StatusDocument } from '../../../../content/status';
 import { healthyStatus } from '../../../../content/status.fixture';
 import { DeliveryStatus } from '../../../delivery/delivery-status';
@@ -36,10 +41,15 @@ function documentWith(status: ProjectStatus): StatusDocument {
   return { schemaVersion: 1, generatedAt, projects: { videoflix: status, portfolio: status } };
 }
 
-function mount(slug: string, document: StatusDocument | null = null) {
-  TestBed.configureTestingModule({
-    providers: [{ provide: STATUS_SNAPSHOT, useValue: document }],
-  });
+/** Measured states without the mark of the prerender, as after /status.json has loaded. */
+function provideLive({ generatedAt, projects }: StatusDocument): void {
+  const state = TestBed.inject(TransferState);
+  for (const [project, status] of Object.entries(projects)) {
+    state.set(makeStateKey<ProjectSnapshot>(`status-snapshot-${project}`), { generatedAt, status });
+  }
+}
+
+function mount(slug: string) {
   const fixture = TestBed.createComponent(DeliveryChain);
   fixture.componentRef.setInput('slug', slug);
   return fixture;
@@ -47,7 +57,8 @@ function mount(slug: string, document: StatusDocument | null = null) {
 
 /** After the first render in the browser: the chain is a tab list. */
 async function renderChain(slug: string, document: StatusDocument | null = null) {
-  const fixture = mount(slug, document);
+  if (document) provideLive(document);
+  const fixture = mount(slug);
   await fixture.whenStable();
   return fixture.nativeElement as HTMLElement;
 }
@@ -67,7 +78,10 @@ function press(tab: HTMLElement, key: string): void {
 async function renderPrerendered(slug: string, document: StatusDocument | null = null) {
   vi.stubGlobal('ngServerMode', true);
   try {
-    const fixture = mount(slug, document);
+    TestBed.configureTestingModule({
+      providers: [{ provide: STATUS_SNAPSHOT, useValue: document }],
+    });
+    const fixture = mount(slug);
     await fixture.whenStable();
     return fixture;
   } finally {
@@ -105,6 +119,18 @@ describe('DeliveryChain', () => {
     expect(shownPanels(element)).toHaveLength(plan.steps.length);
     expect(element.querySelector('[role="tablist"], [role="tab"], [role="tabpanel"]')).toBeNull();
     expect(element.querySelector('[tabindex]')).toBeNull();
+  });
+
+  it('says nothing about live and monitoring before the browser has loaded the state', async () => {
+    const status = linkedStatus();
+    status.live.signals.components[0].matchesLatestGreen = false;
+    status.stability.reachable = false;
+    const fixture = await renderPrerendered('portfolio', documentWith(status));
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(texts(element.querySelectorAll('.tab .value')).slice(3)).toEqual(['—', '—']);
+    expect(element.textContent).not.toMatch(/≠|Abweichung|nicht abrufbar/);
+    expect(element.textContent).toContain('Den aktuellen Stand lädt die Seite live im Browser.');
   });
 
   // The hint keeps its line, so the chain below does not move when the stations become tabs.
@@ -206,7 +232,8 @@ describe('DeliveryChain', () => {
 
   // The router keeps the component when only the slug changes; an old index would select nothing.
   it('[D4] starts at the first station when the project changes', async () => {
-    const fixture = mount('videoflix', documentWith(linkedStatus()));
+    provideLive(documentWith(linkedStatus()));
+    const fixture = mount('videoflix');
     await fixture.whenStable();
     fixture.componentInstance.selected.set(5);
 

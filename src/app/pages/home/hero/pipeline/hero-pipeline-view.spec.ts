@@ -1,9 +1,9 @@
-import { ApplicationRef, signal } from '@angular/core';
+import { ApplicationRef, makeStateKey, signal, TransferState } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { DeliveryStatus } from '../../../../delivery/delivery-status';
 import { STATUS_SNAPSHOT } from '../../../../delivery/status-snapshot';
-import { deliveryTexts } from '../../../../../content/software-delivery';
+import { deliveryTexts, ProjectSnapshot } from '../../../../../content/software-delivery';
 import { healthyStatus } from '../../../../../content/status.fixture';
 import { ProjectStatus } from '../../../../../content/status';
 import { HeroPipelineView } from './hero-pipeline-view';
@@ -26,19 +26,27 @@ function render(status: ProjectStatus | null): HTMLElement {
   return mount(status).nativeElement as HTMLElement;
 }
 
+const generatedAt = '2026-11-06T00:58:11.069Z';
+
+/** A measured state without the mark of the prerender, as after /status.json has loaded. */
 function mount(status: ProjectStatus | null) {
+  const key = makeStateKey<ProjectSnapshot>('status-snapshot-portfolio');
+  if (status) TestBed.inject(TransferState).set(key, { generatedAt, status });
+  return create();
+}
+
+/** The state of the build, measured before its own deploy. */
+function renderPrerendered(status: ProjectStatus): HTMLElement {
+  const projects = { videoflix: healthyStatus(), portfolio: status };
   TestBed.configureTestingModule({
     providers: [
-      {
-        provide: STATUS_SNAPSHOT,
-        useValue: status && {
-          schemaVersion: 1,
-          generatedAt: '2026-11-06T00:58:11.069Z',
-          projects: { videoflix: healthyStatus(), portfolio: status },
-        },
-      },
+      { provide: STATUS_SNAPSHOT, useValue: { schemaVersion: 1, generatedAt, projects } },
     ],
   });
+  return create().nativeElement as HTMLElement;
+}
+
+function create() {
   const fixture = TestBed.createComponent(HeroPipelineView);
   fixture.detectChanges();
   return fixture;
@@ -109,6 +117,16 @@ describe('HeroPipelineView', () => {
     expect(stateOf(host)[4]).toBe('held');
     expect(host.querySelector('.note')?.textContent).toContain('Production wartet auf Freigabe');
     expect(host.querySelector('.note')?.classList.contains('alert')).toBe(false);
+  });
+
+  it('says nothing about what is online in the prerender', () => {
+    const status = proven();
+    status.checks.signals.workflows[2].headSha = NEWER_SHA;
+    const host = renderPrerendered(status);
+    expect(stateOf(host)).toEqual(['done', 'done', 'done', 'done', 'held', 'held']);
+    expect(host.querySelector('.note')).toBeNull();
+    const values = [...host.querySelectorAll('.value')].map((value) => value.textContent?.trim());
+    expect(values.slice(4)).toEqual(['—', '—']);
   });
 
   it('stands still without data, with the friendly sentence', () => {

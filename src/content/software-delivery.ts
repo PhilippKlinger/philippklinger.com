@@ -17,7 +17,7 @@ import {
 } from './status';
 
 export type StepState =
-  'verified' | 'partial' | 'deviation' | 'unavailable' | 'notSetUp' | 'private';
+  'verified' | 'partial' | 'deviation' | 'unavailable' | 'notSetUp' | 'private' | 'pending';
 export type StepSource =
   'code' | 'checks' | 'supplyChain' | 'image' | 'live' | 'deployRun' | 'stability' | 'restore';
 
@@ -80,6 +80,8 @@ export interface DeliveryView {
 export interface ProjectSnapshot {
   generatedAt: string;
   status: ProjectStatus;
+  /** Measured before the deploy of the page itself, so it proves nothing about what is live. */
+  prerendered?: boolean;
 }
 
 // true: proven, false: disproven, null: no statement.
@@ -109,10 +111,12 @@ export const deliveryTexts = {
     unavailable: 'Nicht abrufbar',
     notSetUp: 'Noch nicht eingerichtet',
     private: 'Code privat',
+    pending: '—',
   } satisfies Record<StepState, string>,
 } as const;
 
 const UNAVAILABLE_SENTENCE = 'Dieser Nachweis ist gerade nicht abrufbar.';
+const PENDING_SENTENCE = 'Den aktuellen Stand lädt die Seite live im Browser.';
 
 // Fixed time zone, so the prerendered page and the browser render the same text.
 const timeZone = 'Europe/Berlin';
@@ -298,6 +302,7 @@ function specificSentence(
 }
 
 function sentenceOf(state: StepState, step: MeasuredStep, status: Status): string {
+  if (state === 'pending') return PENDING_SENTENCE;
   if (state === 'unavailable' || state === 'private') return UNAVAILABLE_SENTENCE;
   return specificSentence(state, step, status) ?? step.sentences[state] ?? UNAVAILABLE_SENTENCE;
 }
@@ -306,9 +311,18 @@ function proofsFor(step: MeasuredStep, status: Status): Proof[] {
   return status ? step.sources.flatMap((source) => proofsOf[source](status)) : [];
 }
 
-function measuredView(step: MeasuredStep, status: Status): DeliveryStepView {
+/** What runs live changes with the deploy that ships the prerender, so only the browser can say it. */
+const isPending = (step: MeasuredStep, snapshot: Snapshot): boolean =>
+  !!snapshot?.prerendered && step.sources.some((source) => OPERATING_SOURCES.includes(source));
+
+function provenState(step: MeasuredStep, status: Status): StepState {
   const proven = stateOf(proofsFor(step, status), step.setUp);
-  const state = settledState(proven, step, hasPublicLink(step, status));
+  return settledState(proven, step, hasPublicLink(step, status));
+}
+
+function measuredView(step: MeasuredStep, snapshot: Snapshot): DeliveryStepView {
+  const status = snapshot?.status ?? null;
+  const state = isPending(step, snapshot) ? 'pending' : provenState(step, status);
   return {
     name: step.name,
     state,
@@ -399,9 +413,8 @@ function signalOf(plan: DeliveryPlan, steps: DeliveryStepView[], snapshot: Snaps
 }
 
 export function buildDeliveryView(plan: DeliveryPlan, snapshot: Snapshot): DeliveryView {
-  const status = snapshot?.status ?? null;
   const steps = plan.steps.map((step) =>
-    isMeasured(step) ? measuredView(step, status) : fixedView(step),
+    isMeasured(step) ? measuredView(step, snapshot) : fixedView(step),
   );
   return { signal: signalOf(plan, steps, snapshot), steps };
 }
@@ -555,14 +568,6 @@ export function pickProjectSnapshot(
 
 export function isStale(generatedAt: string, now: Date): boolean {
   return now.getTime() - Date.parse(generatedAt) > STALE_AFTER_MS;
-}
-
-export function pickNewerSnapshot(
-  current: ProjectSnapshot | null,
-  fresh: ProjectSnapshot | null,
-): ProjectSnapshot | null {
-  if (!current || !fresh) return current ?? fresh;
-  return Date.parse(fresh.generatedAt) > Date.parse(current.generatedAt) ? fresh : current;
 }
 
 /** Oldest time on the page. null as soon as an asked project has no snapshot. */
