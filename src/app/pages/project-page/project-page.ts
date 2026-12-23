@@ -27,6 +27,12 @@ export class ProjectPage {
   protected readonly deliveryTexts = deliveryTexts;
   /** The title breaks between its words only, never inside "Check-in". */
   protected readonly titleWords = computed(() => this.project().title.split(' '));
+  /** The summary around the words that link to their proof; without a proof all of it is before. */
+  protected readonly summary = computed(() => {
+    const { summary, summaryProof } = this.project();
+    const [before, after = ''] = summaryProof ? summary.split(summaryProof.label) : [summary];
+    return { before, after };
+  });
   protected readonly built = computed(() => this.content[this.project().slug]);
   /** The dot stays with the part before it, so no line starts with one. */
   protected readonly parts = computed(() => this.built()?.parts.join('\u00a0· '));

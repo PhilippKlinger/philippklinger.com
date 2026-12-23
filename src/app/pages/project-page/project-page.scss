@@ -30,6 +30,10 @@ h1 {
   @include patterns.prose;
   max-width: var(--lead-width);
   margin-top: var(--space-md);
+
+  a {
+    @include patterns.text-link;
+  }
 }
 
 // Below each other on a phone, where they would wrap at a different place on every page.

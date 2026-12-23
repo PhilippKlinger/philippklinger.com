@@ -41,6 +41,22 @@ describe('ProjectPage', () => {
     expect(page.querySelector('.summary')?.textContent).toContain(project.summary);
   });
 
+  it('links the claim in the summary to its proof, in a new tab', async () => {
+    const project = bySlug('vps-plattform');
+    const summary = (await renderPage(project)).querySelector('.summary');
+    const link = summary?.querySelector('a');
+    expect(link?.textContent).toBe('22 von 23 Fällen');
+    expect(link?.getAttribute('href')).toBe(project.summaryProof?.url);
+    expect(link?.getAttribute('target')).toBe('_blank');
+    expect(summary?.textContent?.trim()).toBe(project.summary);
+  });
+
+  it('links nothing in a summary without a proof', async () => {
+    const summary = (await renderPage(bySlug('videoflix'))).querySelector('.summary');
+    expect(summary?.querySelector('a')).toBeNull();
+    expect(summary?.textContent?.trim()).toBe(bySlug('videoflix').summary);
+  });
+
   it.each(projects)('shows exactly one h1 on "$title"', async (project) => {
     expect((await renderPage(project)).querySelectorAll('h1')).toHaveLength(1);
   });

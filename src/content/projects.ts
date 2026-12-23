@@ -14,6 +14,8 @@ export interface Project {
   slug: string;
   title: string;
   summary: string;
+  /** Links these words of the summary to their proof, on the project page only. */
+  summaryProof?: ProjectLink;
   /** Meta description of the project page, 50 to 160 characters. */
   description: string;
   stack: string[];
@@ -70,6 +72,10 @@ export const projects: Project[] = [
     title: 'VPS-Plattform',
     summary:
       'Produktivbetrieb auf einem VPS mit Docker Compose, Caddy und Uptime Kuma, Konfiguration versioniert in Git. Fällt ein Dienst aus, öffnet ein Incident-Assistent ein GitHub-Issue und benennt per LLM (Amazon Bedrock) die wahrscheinlich auslösende Änderung. In den Evals lag er in 22 von 23 Fällen richtig.',
+    summaryProof: {
+      label: '22 von 23 Fällen',
+      url: 'https://github.com/PhilippKlinger/vps-incident-assistant/blob/main/evals/reports/2026-11-12-sonnet-4-6.md',
+    },
     description:
       'Produktivbetrieb auf einem VPS: Caddy, Uptime Kuma und ein LLM-gestützter Incident-Assistent mit Amazon Bedrock, dazu Smoke-Tests und Trivy-Scans in der CI.',
     stack: [
