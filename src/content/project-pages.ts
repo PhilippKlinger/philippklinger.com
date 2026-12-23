@@ -37,7 +37,7 @@ export const projectPageContent: Partial<Record<string, ProjectPageContent>> = {
       'Caddy ist der einzige Container mit öffentlichen Ports. Uptime Kuma und der Incident-Assistent laufen ohne Root, Capabilities und Docker-Socket. Die CI startet die Stacks und prüft Ports, User und Netze.',
     parts: ['Caddy', 'Projekt-Stacks', 'Uptime Kuma', 'Incident-Assistent'],
     decision:
-      'Ausnahmen für Trivy-Funde sind befristet. Jede begründet, warum die Lücke hier nicht ausnutzbar ist, und hat ein Ablaufdatum. Trade-off: Bekannte Funde, etwa im Uptime-Kuma-Image, bleiben bis dahin offen. Danach wird die CI rot und erzwingt eine Neubewertung.',
+      'Ausnahmen für Trivy-Funde sind befristet. Jede begründet, warum die Lücke hier nicht ausnutzbar ist, und hat ein Ablaufdatum. Trade-off: Bekannte Funde, etwa im Uptime-Kuma-Image, bleiben bis dahin offen. Läuft eine Ausnahme ohne Neubewertung ab, wird die CI rot.',
     failure:
       'Die neue CI blockierte am 10.11.2026 zwei Pull Requests wegen einer kritischen CVE in Brotli, enthalten im gepinnten Caddy- und im Postgres-Image. Beide Images wurden noch vor dem Merge aktualisiert. Trivy scannt seitdem bei jedem Pull Request und wöchentlich, Dependabot schlägt neue Digests vor.',
   },

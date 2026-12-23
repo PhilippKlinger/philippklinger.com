@@ -71,7 +71,7 @@ export const projects: Project[] = [
     slug: 'vps-plattform',
     title: 'VPS-Plattform',
     summary:
-      'Produktivbetrieb auf einem VPS mit Docker Compose, Caddy und Uptime Kuma, Konfiguration versioniert in Git. Fällt ein Dienst aus, öffnet ein Incident-Assistent ein GitHub-Issue und benennt per LLM (Amazon Bedrock) die wahrscheinlich auslösende Änderung. In den Evals lag er in 22 von 23 Fällen richtig.',
+      'Produktivbetrieb auf einem VPS mit Docker Compose, Caddy und Uptime Kuma. Compose-Dateien und Caddy-Konfiguration sind in Git versioniert. Fällt ein Dienst aus, öffnet ein Incident-Assistent ein GitHub-Issue und benennt per LLM (Amazon Bedrock) die wahrscheinlich auslösende Änderung. In den Evals lag er in 22 von 23 Fällen richtig.',
     summaryProof: {
       label: '22 von 23 Fällen',
       url: 'https://github.com/PhilippKlinger/vps-incident-assistant/blob/main/evals/reports/2026-11-12-sonnet-4-6.md',
